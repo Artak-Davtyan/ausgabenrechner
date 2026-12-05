@@ -60,3 +60,6 @@
 - [ ] CSV-Import und -Export
 - [ ] Auto-Kategorisierung (erst Regeln, später LLM)
 - [ ] Dark Mode, Offline-Eingabe mit Sync
+
+## Zum Projektende
+- [ ] Testdaten entfernen: `testdaten.cmd --loeschen`, danach `testdaten.cmd` und `scripts/testdaten.mjs` löschen
