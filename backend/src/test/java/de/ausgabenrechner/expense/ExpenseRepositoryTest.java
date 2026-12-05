@@ -1,0 +1,78 @@
+package de.ausgabenrechner.expense;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import de.ausgabenrechner.RepositoryTest;
+import de.ausgabenrechner.category.Category;
+import de.ausgabenrechner.category.CategoryRepository;
+import de.ausgabenrechner.user.User;
+import de.ausgabenrechner.user.UserRepository;
+import java.time.LocalDate;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+
+@RepositoryTest
+class ExpenseRepositoryTest {
+
+    @Autowired
+    private ExpenseRepository expenseRepository;
+
+    @Autowired
+    private CategoryRepository categoryRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    private User a;
+    private User b;
+    private Category kategorieA;
+
+    @BeforeEach
+    void setUp() {
+        a = userRepository.save(new User("a@example.com"));
+        b = userRepository.save(new User("b@example.com"));
+        kategorieA = categoryRepository.save(new Category(a.getId(), "Essen"));
+    }
+
+    @Test
+    void speichertBetragInCentUndLaedtKategorie() {
+        Expense saved = expenseRepository.saveAndFlush(
+                new Expense(a.getId(), kategorieA, 1299, LocalDate.of(2026, 3, 1), "Wocheneinkauf"));
+
+        Expense loaded = expenseRepository.findByIdAndUserId(saved.getId(), a.getId()).orElseThrow();
+
+        assertThat(loaded.getAmountCents()).isEqualTo(1299);
+        assertThat(loaded.getCategory().getName()).isEqualTo("Essen");
+        assertThat(loaded.getCreatedAt()).isNotNull();
+    }
+
+    @Test
+    void listeEnthaeltNurEigeneAusgabenNeuesteZuerst() {
+        Category kategorieB = categoryRepository.save(new Category(b.getId(), "Essen"));
+        Expense alt = expenseRepository.save(new Expense(a.getId(), kategorieA, 100, LocalDate.of(2026, 1, 1), null));
+        Expense neu = expenseRepository.save(new Expense(a.getId(), kategorieA, 200, LocalDate.of(2026, 2, 1), null));
+        Expense fremd = expenseRepository.save(new Expense(b.getId(), kategorieB, 300, LocalDate.of(2026, 2, 1), null));
+
+        assertThat(expenseRepository.findByUserIdOrderByDateDescIdDesc(a.getId()))
+                .extracting(Expense::getId)
+                .containsExactly(neu.getId(), alt.getId());
+        assertThat(expenseRepository.findByIdAndUserId(fremd.getId(), a.getId())).isEmpty();
+    }
+
+    @Test
+    void datenbankLehntBetragKleinerGleichNullAb() {
+        assertThatThrownBy(() -> expenseRepository.saveAndFlush(
+                new Expense(a.getId(), kategorieA, 0, LocalDate.of(2026, 1, 1), null)))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void erkenntVerwendeteKategorie() {
+        assertThat(expenseRepository.existsByCategoryId(kategorieA.getId())).isFalse();
+        expenseRepository.save(new Expense(a.getId(), kategorieA, 100, LocalDate.of(2026, 1, 1), null));
+        assertThat(expenseRepository.existsByCategoryId(kategorieA.getId())).isTrue();
+    }
+}

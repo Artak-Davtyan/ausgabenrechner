@@ -8,10 +8,10 @@
 - **Fertig, wenn:** `docker compose up` die DB startet, das Backend sich verbindet und die CI grün ist
 
 ## Etappe 1: Datenmodell und Backend-Grundgerüst
-- [ ] Entities: `User`, `Category`, `Expense` (Betrag in Cent, Datum, Kategorie, Notiz), `RecurringExpense`
-- [ ] Flyway-Migrationen, Standardkategorien als Seed (Lebensmittel, Abos, Takeout, Entertainment, Wohnen, Mobilität, Sonstiges)
-- [ ] REST-CRUD für Ausgaben und Kategorien mit Validierung
-- [ ] Tests (JUnit/Mockito, Testcontainers)
+- [x] Entities: `User`, `Category`, `Expense` (Betrag in Cent, Datum, Kategorie, Notiz), `RecurringExpense`
+- [x] Flyway-Migrationen, Standardkategorien als Seed (Lebensmittel, Abos, Takeout, Entertainment, Wohnen, Mobilität, Sonstiges)
+- [x] REST-CRUD für Ausgaben und Kategorien mit Validierung
+- [x] Tests (JUnit/Mockito, Testcontainers)
 - **Fertig, wenn:** Ausgaben per Postman angelegt, geändert, gelöscht und abgefragt werden können
 
 ## Etappe 2: Login
