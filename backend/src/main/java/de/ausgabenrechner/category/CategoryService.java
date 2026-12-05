@@ -13,6 +13,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class CategoryService {
 
+    /** Kategorien, die jeder neue Nutzer bei der Registrierung bekommt. */
+    public static final List<String> DEFAULT_CATEGORIES = List.of(
+            "Lebensmittel", "Abos", "Takeout", "Entertainment", "Wohnen", "Mobilität", "Sonstiges");
+
     private final CategoryRepository categoryRepository;
     private final ExpenseRepository expenseRepository;
     private final RecurringExpenseRepository recurringExpenseRepository;
@@ -66,6 +70,13 @@ public class CategoryService {
             throw new ConflictException("Kategorie wird noch verwendet und kann nicht gelöscht werden");
         }
         categoryRepository.delete(category);
+    }
+
+    /** Legt die Standardkategorien für einen neu registrierten Nutzer an. */
+    public void createDefaultCategories(long userId) {
+        categoryRepository.saveAll(DEFAULT_CATEGORIES.stream()
+                .map(name -> new Category(userId, name))
+                .toList());
     }
 
     Category load(Long id) {

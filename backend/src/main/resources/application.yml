@@ -11,3 +11,11 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+
+app:
+  jwt:
+    # Schlüssel zum Signieren der Login-Tokens (mindestens 32 Zeichen).
+    # Der Standardwert ist nur für die lokale Entwicklung gedacht,
+    # auf dem Server muss JWT_SECRET gesetzt werden.
+    secret: ${JWT_SECRET:lokaler-entwicklungsschluessel-nicht-auf-dem-server-verwenden}
+    validity: ${JWT_VALIDITY:30d}
