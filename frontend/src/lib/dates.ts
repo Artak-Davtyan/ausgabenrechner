@@ -10,6 +10,18 @@ export function currentMonth(now = new Date()): string {
   return todayIso(now).slice(0, 7)
 }
 
+/**
+ * Vorschlag für das Datum einer neuen Ausgabe, wenn ein bestimmter Monat
+ * angezeigt wird: im aktuellen Monat heute, sonst derselbe Tag im gewählten
+ * Monat (bei kürzeren Monaten der letzte Tag).
+ */
+export function defaultDateInMonth(month: string, now = new Date()): string {
+  if (month === currentMonth(now)) return todayIso(now)
+  const [year, m] = month.split('-').map(Number)
+  const lastDay = new Date(year, m, 0).getDate()
+  return `${month}-${pad(Math.min(now.getDate(), lastDay))}`
+}
+
 export function isValidMonth(month: string | null): month is string {
   return month !== null && /^\d{4}-(0[1-9]|1[0-2])$/.test(month)
 }

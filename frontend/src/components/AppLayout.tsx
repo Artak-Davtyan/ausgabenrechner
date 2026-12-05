@@ -1,7 +1,8 @@
 import { ChartPie, House, Plus, ReceiptText, Settings } from 'lucide-react'
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation, useSearchParams } from 'react-router'
 import { ExpenseDialog } from '@/expenses/ExpenseDialog'
+import { defaultDateInMonth, isValidMonth } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 
 const navItems = [
@@ -17,6 +18,12 @@ const navItems = [
  */
 export function AppLayout() {
   const [addOpen, setAddOpen] = useState(false)
+  const { pathname } = useLocation()
+  const [searchParams] = useSearchParams()
+
+  // Wird in der Ausgabenliste ein anderer Monat angezeigt, schlägt die Schnelleingabe ein Datum in diesem Monat vor
+  const shownMonth = pathname === '/ausgaben' ? searchParams.get('monat') : null
+  const defaultDate = isValidMonth(shownMonth) ? defaultDateInMonth(shownMonth) : undefined
 
   return (
     <div className="min-h-dvh md:flex">
@@ -54,7 +61,7 @@ export function AppLayout() {
       >
         <Plus className="size-6" />
       </button>
-      <ExpenseDialog open={addOpen} onOpenChange={setAddOpen} />
+      <ExpenseDialog open={addOpen} onOpenChange={setAddOpen} defaultDate={defaultDate} />
 
       <nav
         aria-label="Hauptnavigation"

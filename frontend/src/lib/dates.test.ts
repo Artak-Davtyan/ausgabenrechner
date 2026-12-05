@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { currentMonth, formatDay, formatMonth, isValidMonth, shiftMonth, todayIso } from './dates'
+import { currentMonth, defaultDateInMonth, formatDay, formatMonth, isValidMonth, shiftMonth, todayIso } from './dates'
 
 const now = new Date(2026, 11, 5, 23, 30) // 5. Dezember 2026, spät abends (lokale Zeit)
 
@@ -12,6 +12,19 @@ describe('dates', () => {
   it('verschiebt Monate über Jahresgrenzen', () => {
     expect(shiftMonth('2026-12', 1)).toBe('2027-01')
     expect(shiftMonth('2026-01', -1)).toBe('2025-12')
+  })
+
+  it('schlägt im gewählten Monat denselben Tag vor', () => {
+    expect(defaultDateInMonth('2026-12', now)).toBe('2026-12-05')
+    expect(defaultDateInMonth('2026-11', now)).toBe('2026-11-05')
+    expect(defaultDateInMonth('2027-03', now)).toBe('2027-03-05')
+  })
+
+  it('nimmt in kürzeren Monaten den letzten Tag', () => {
+    const am31 = new Date(2026, 11, 31)
+    expect(defaultDateInMonth('2026-11', am31)).toBe('2026-11-30')
+    expect(defaultDateInMonth('2026-02', am31)).toBe('2026-02-28')
+    expect(defaultDateInMonth('2028-02', am31)).toBe('2028-02-29')
   })
 
   it('prüft das Monatsformat', () => {
