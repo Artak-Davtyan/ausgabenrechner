@@ -5,7 +5,11 @@ Einfacher Ausgabenrechner für den privaten Nutzen
 
 Voraussetzungen: Java 21, Node.js 22, Docker
 
-Drei Terminals, alle vom Hauptordner aus:
+**Windows, mit einem Klick:** `start.cmd` doppelklicken. Das Skript startet bei Bedarf Docker Desktop,
+die Datenbank, Backend und Frontend (je ein eigenes Fenster), installiert fehlende Frontend-Pakete
+und öffnet den Browser. `stop.cmd` beendet alles wieder, die Daten bleiben erhalten.
+
+Von Hand, in drei Terminals:
 
 ```bash
 docker compose up -d                       # 1. PostgreSQL starten
@@ -64,7 +68,7 @@ Neue Konten bekommen automatisch die Standardkategorien. Ein Token ist 30 Tage g
 Beispiel für eine Ausgabe (`note` ist optional):
 
 ```json
-{"amountCents": 1299, "categoryId": 1, "date": "2026-12-05", "note": "Wocheneinkauf"}
+{"amountCents": 1299, "description": "Rewe", "categoryId": 1, "date": "2026-12-05", "note": "Wocheneinkauf"}
 ```
 
 Fehler kommen als Problem Details (`status`, `detail`, bei Validierungsfehlern zusätzlich `errors` pro Feld).

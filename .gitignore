@@ -24,3 +24,6 @@ frontend/dev-dist/
 # Betriebssystem
 .DS_Store
 Thumbs.db
+
+# Start-Skript
+.laufende-prozesse
