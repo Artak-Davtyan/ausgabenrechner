@@ -1,10 +1,10 @@
 # Plan
 
 ## Etappe 0: Setup
-- [ ] Spring-Boot-Projekt in `backend/` (Web, JPA, Security, Validation, PostgreSQL, Flyway)
-- [ ] `docker-compose.yml` mit PostgreSQL
-- [ ] GitHub Actions: Build und Tests bei jedem Push
-- [ ] `.gitignore`
+- [x] Spring-Boot-Projekt in `backend/` (Web, JPA, Security, Validation, PostgreSQL, Flyway)
+- [x] `docker-compose.yml` mit PostgreSQL
+- [x] GitHub Actions: Build und Tests bei jedem Push
+- [x] `.gitignore`
 - **Fertig, wenn:** `docker compose up` die DB startet, das Backend sich verbindet und die CI grün ist
 
 ## Etappe 1: Datenmodell und Backend-Grundgerüst
