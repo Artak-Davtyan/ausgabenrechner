@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: ausgabenrechner
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ausgabenrechner}
+    username: ${DB_USER:ausgabenrechner}
+    password: ${DB_PASSWORD:ausgabenrechner}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true

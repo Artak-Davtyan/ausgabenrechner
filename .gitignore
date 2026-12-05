@@ -1,0 +1,26 @@
+# Backend (Maven)
+backend/target/
+!backend/.mvn/wrapper/maven-wrapper.jar
+
+# Frontend (Node/Vite)
+node_modules/
+frontend/dist/
+frontend/dev-dist/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# Umgebung und Logs
+.env
+.env.*
+!.env.example
+*.log
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
