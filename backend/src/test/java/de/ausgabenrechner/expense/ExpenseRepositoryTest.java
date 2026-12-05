@@ -99,4 +99,36 @@ class ExpenseRepositoryTest {
         expenseRepository.save(new Expense(a.getId(), kategorieA, "Test", 100, LocalDate.of(2026, 1, 1), null));
         assertThat(expenseRepository.existsByCategoryId(kategorieA.getId())).isTrue();
     }
+
+    @Test
+    void summiertProKategorieNurImZeitraumUndNurEigene() {
+        Category wohnen = categoryRepository.save(new Category(a.getId(), "Wohnen", "#2563eb", "house"));
+        Category fremdeKategorie = categoryRepository.save(new Category(b.getId(), "Essen", "#64748b", "tag"));
+        expenseRepository.save(new Expense(a.getId(), kategorieA, "Test", 100, LocalDate.of(2026, 11, 30), null));
+        expenseRepository.save(new Expense(a.getId(), kategorieA, "Test", 200, LocalDate.of(2026, 12, 1), null));
+        expenseRepository.save(new Expense(a.getId(), kategorieA, "Test", 300, LocalDate.of(2026, 12, 31), null));
+        expenseRepository.save(new Expense(a.getId(), wohnen, "Test", 90000, LocalDate.of(2026, 12, 3), null));
+        expenseRepository.save(new Expense(b.getId(), fremdeKategorie, "Test", 5000, LocalDate.of(2026, 12, 3), null));
+
+        assertThat(expenseRepository.sumByCategory(a.getId(), LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)))
+                .containsExactlyInAnyOrder(
+                        new CategoryTotal(kategorieA.getId(), 500L, 2L),
+                        new CategoryTotal(wohnen.getId(), 90000L, 1L));
+    }
+
+    @Test
+    void summiertProMonatUndKategorie() {
+        Category wohnen = categoryRepository.save(new Category(a.getId(), "Wohnen", "#2563eb", "house"));
+        expenseRepository.save(new Expense(a.getId(), kategorieA, "Test", 100, LocalDate.of(2025, 12, 31), null));
+        expenseRepository.save(new Expense(a.getId(), kategorieA, "Test", 200, LocalDate.of(2026, 1, 5), null));
+        expenseRepository.save(new Expense(a.getId(), kategorieA, "Test", 300, LocalDate.of(2026, 1, 20), null));
+        expenseRepository.save(new Expense(a.getId(), wohnen, "Test", 90000, LocalDate.of(2026, 1, 1), null));
+        expenseRepository.save(new Expense(a.getId(), wohnen, "Test", 95000, LocalDate.of(2026, 12, 1), null));
+
+        assertThat(expenseRepository.sumByMonthAndCategory(a.getId(), LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31)))
+                .containsExactlyInAnyOrder(
+                        new MonthlyCategoryTotal(1, kategorieA.getId(), 500L),
+                        new MonthlyCategoryTotal(1, wohnen.getId(), 90000L),
+                        new MonthlyCategoryTotal(12, wohnen.getId(), 95000L));
+    }
 }

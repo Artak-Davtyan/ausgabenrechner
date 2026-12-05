@@ -32,9 +32,9 @@
 - **Fertig, wenn:** eine Ausgabe in unter 10 Sekunden eingetragen ist
 
 ## Etappe 5: Auswertungen
-- [ ] Backend: Summen pro Kategorie und Monat bzw. Jahr
-- [ ] Monatsansicht: Donut nach Kategorie, Gesamtsumme, Vergleich zum Vormonat
-- [ ] Jahresansicht: gestapelte Balken pro Monat, Linie pro Kategorie
+- [x] Backend: Summen pro Kategorie und Monat bzw. Jahr
+- [x] Monatsansicht: Donut nach Kategorie, Gesamtsumme, Vergleich zum Vormonat
+- [x] Jahresansicht: gestapelte Balken pro Monat, Linie pro Kategorie
 - **Fertig, wenn:** man auf einen Blick sieht, wohin das Geld gegangen ist
 
 ## Etappe 6: Live gehen (MVP)

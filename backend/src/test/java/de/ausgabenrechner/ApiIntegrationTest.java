@@ -2,6 +2,7 @@ package de.ausgabenrechner;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -165,6 +166,52 @@ class ApiIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.color").exists())
                 .andExpect(jsonPath("$.errors.icon").exists());
+    }
+
+    @Test
+    void monatsUndJahresauswertung() throws Exception {
+        long essen = createCategory("Essen-" + System.nanoTime());
+        long miete = createCategory("Miete-" + System.nanoTime());
+        createExpense(essen, 1000, "2026-11-30");
+        createExpense(essen, 2000, "2026-12-01");
+        createExpense(essen, 500, "2026-12-24");
+        createExpense(miete, 90000, "2026-12-03");
+
+        mvc.perform(get("/api/stats/month?month=2026-12").header(AUTHORIZATION, auth))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.month").value("2026-12"))
+                .andExpect(jsonPath("$.totalCents").value(92500))
+                .andExpect(jsonPath("$.previousTotalCents").value(1000))
+                .andExpect(jsonPath("$.categories[*].categoryId", contains((int) miete, (int) essen)))
+                .andExpect(jsonPath("$.categories[1].totalCents").value(2500))
+                .andExpect(jsonPath("$.categories[1].count").value(2))
+                .andExpect(jsonPath("$.categories[1].previousTotalCents").value(1000))
+                .andExpect(jsonPath("$.categories[1].color").value("#64748b"));
+
+        mvc.perform(get("/api/stats/year?year=2026").header(AUTHORIZATION, auth))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.year").value(2026))
+                .andExpect(jsonPath("$.totalCents").value(93500))
+                .andExpect(jsonPath("$.monthlyTotalCents.length()").value(12))
+                .andExpect(jsonPath("$.monthlyTotalCents[10]").value(1000))
+                .andExpect(jsonPath("$.monthlyTotalCents[11]").value(92500))
+                .andExpect(jsonPath("$.categories[0].name").value(startsWith("Miete-")))
+                .andExpect(jsonPath("$.categories[1].monthlyCents[10]").value(1000));
+
+        mvc.perform(get("/api/stats/year?year=2025").header(AUTHORIZATION, auth))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalCents").value(0))
+                .andExpect(jsonPath("$.categories").isEmpty());
+    }
+
+    @Test
+    void auswertungMitUngueltigenParameternLiefert400() throws Exception {
+        mvc.perform(get("/api/stats/month").header(AUTHORIZATION, auth))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Parameter 'month' fehlt"));
+        mvc.perform(get("/api/stats/month?month=Dezember").header(AUTHORIZATION, auth)).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/stats/year?year=0").header(AUTHORIZATION, auth)).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/stats/year?year=2026")).andExpect(status().isUnauthorized());
     }
 
     @Test

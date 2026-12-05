@@ -77,8 +77,56 @@ export function fakeBackend() {
       expenses.splice(expenses.findIndex((e) => e.id === id), 1)
       return new Response(null, { status: 204 })
     }
+    if (pathname === '/api/stats/month') return jsonResponse(200, monthStats(searchParams.get('month')!))
+    if (pathname === '/api/stats/year') return jsonResponse(200, yearStats(Number(searchParams.get('year'))))
     return jsonResponse(404, { status: 404, detail: 'Nicht gefunden' })
   })
+
+  const sum = (list: Expense[]) => list.reduce((total, e) => total + e.amountCents, 0)
+  const categoryInfo = (categoryId: number) => {
+    const { id, name, color, icon } = categories.find((c) => c.id === categoryId)!
+    return { categoryId: id, name, color, icon }
+  }
+  const byTotalDesc = (a: { totalCents: number }, b: { totalCents: number }) => b.totalCents - a.totalCents
+
+  function monthStats(month: string) {
+    const [year, m] = month.split('-').map(Number)
+    const previous = `${m === 1 ? year - 1 : year}-${String(m === 1 ? 12 : m - 1).padStart(2, '0')}`
+    const current = expenses.filter((e) => e.date.startsWith(month))
+    const before = expenses.filter((e) => e.date.startsWith(previous))
+    const categoryIds = [...new Set(current.map((e) => e.categoryId))]
+    return {
+      month,
+      totalCents: sum(current),
+      previousTotalCents: sum(before),
+      categories: categoryIds
+        .map((id) => ({
+          ...categoryInfo(id),
+          totalCents: sum(current.filter((e) => e.categoryId === id)),
+          count: current.filter((e) => e.categoryId === id).length,
+          previousTotalCents: sum(before.filter((e) => e.categoryId === id)),
+        }))
+        .sort(byTotalDesc),
+    }
+  }
+
+  function yearStats(year: number) {
+    const inYear = expenses.filter((e) => e.date.startsWith(`${year}-`))
+    const monthly = (list: Expense[]) =>
+      Array.from({ length: 12 }, (_, i) => sum(list.filter((e) => Number(e.date.slice(5, 7)) === i + 1)))
+    const categoryIds = [...new Set(inYear.map((e) => e.categoryId))]
+    return {
+      year,
+      totalCents: sum(inYear),
+      monthlyTotalCents: monthly(inYear),
+      categories: categoryIds
+        .map((id) => {
+          const list = inYear.filter((e) => e.categoryId === id)
+          return { ...categoryInfo(id), totalCents: sum(list), monthlyCents: monthly(list) }
+        })
+        .sort(byTotalDesc),
+    }
+  }
 
   const addExpense = (
     input: Pick<Expense, 'amountCents' | 'categoryId' | 'date'> & { description?: string; note?: string | null },
