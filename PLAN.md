@@ -20,9 +20,9 @@
 - **Fertig, wenn:** Endpunkte ohne Token gesperrt sind und Nutzer A keine Daten von Nutzer B sieht
 
 ## Etappe 3: Frontend-Grundgerüst
-- [ ] Vite + React + TypeScript, Tailwind, shadcn/ui
-- [ ] Routing, API-Client mit TanStack Query, Token-Handling
-- [ ] Login-Seite, mobile-first Layout (Übersicht, Ausgaben, Statistik, Einstellungen)
+- [x] Vite + React + TypeScript, Tailwind, shadcn/ui
+- [x] Routing, API-Client mit TanStack Query, Token-Handling
+- [x] Login-Seite, mobile-first Layout (Übersicht, Ausgaben, Statistik, Einstellungen)
 - **Fertig, wenn:** man sich im Browser einloggen kann und die leere App sieht
 
 ## Etappe 4: Ausgaben erfassen

@@ -23,4 +23,4 @@ Webanwendung zum Erfassen und Auswerten privater Ausgaben. Läuft als PWA auf De
 - Am Ende einer Etappe: Tests laufen lassen, in `PLAN.md` abhaken, "Aktuelle Etappe" unten aktualisieren
 
 ## Aktuelle Etappe
-Etappe 3: Frontend-Grundgerüst
+Etappe 4: Ausgaben erfassen

@@ -3,17 +3,24 @@ Einfacher Ausgabenrechner für den privaten Nutzen
 
 ## Lokal starten
 
-Voraussetzungen: Java 21, Docker
+Voraussetzungen: Java 21, Node.js 22, Docker
+
+Drei Terminals, alle vom Hauptordner aus:
 
 ```bash
-docker compose up -d          # PostgreSQL starten
-cd backend && ./mvnw spring-boot:run
+docker compose up -d                       # 1. PostgreSQL starten
+cd backend && ./mvnw spring-boot:run       # 2. Backend auf http://localhost:8080
+cd frontend && npm install && npm run dev  # 3. Frontend auf http://localhost:5173
 ```
 
-Tests (brauchen Docker für Testcontainers):
+Die App läuft dann unter http://localhost:5173. Das Frontend leitet alle Anfragen an `/api`
+im Entwicklungsmodus an das Backend weiter.
+
+Tests:
 
 ```bash
-cd backend && ./mvnw verify
+cd backend && ./mvnw verify   # Backend, braucht Docker für Testcontainers
+cd frontend && npm test       # Frontend
 ```
 
 ## API
