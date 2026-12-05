@@ -21,22 +21,32 @@ interface Props {
   onOpenChange: (open: boolean) => void
   /** Zu bearbeitende Ausgabe; ohne Angabe wird eine neue angelegt */
   expense?: Expense
+  /** Vorgeschlagenes Datum für eine neue Ausgabe (Standard: heute) */
+  defaultDate?: string
 }
 
 const FORM_ID = 'expense-form'
 
-export function ExpenseDialog({ open, onOpenChange, expense }: Props) {
+export function ExpenseDialog({ open, onOpenChange, expense, defaultDate }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="top-4 translate-y-0 sm:top-[50%] sm:translate-y-[-50%]">
         {/* Inhalt wird bei jedem Öffnen neu aufgebaut, damit das Formular leer bzw. aktuell ist */}
-        {open && <ExpenseDialogBody expense={expense} onClose={() => onOpenChange(false)} />}
+        {open && <ExpenseDialogBody expense={expense} defaultDate={defaultDate} onClose={() => onOpenChange(false)} />}
       </DialogContent>
     </Dialog>
   )
 }
 
-function ExpenseDialogBody({ expense, onClose }: { expense?: Expense; onClose: () => void }) {
+function ExpenseDialogBody({
+  expense,
+  defaultDate,
+  onClose,
+}: {
+  expense?: Expense
+  defaultDate?: string
+  onClose: () => void
+}) {
   const categories = useCategories()
   const save = useSaveExpense()
   const remove = useDeleteExpense()
@@ -85,7 +95,7 @@ function ExpenseDialogBody({ expense, onClose }: { expense?: Expense; onClose: (
         <ExpenseForm
           formId={FORM_ID}
           categories={categories.data}
-          initial={expense}
+          initial={expense ?? { date: defaultDate }}
           onSubmit={handleSubmit}
           serverError={error ? (apiError?.message ?? 'Unbekannter Fehler') : null}
           serverFieldErrors={apiError?.fieldErrors}

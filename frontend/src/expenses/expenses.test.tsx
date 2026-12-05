@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { currentMonth, todayIso } from '@/lib/dates'
+import { currentMonth, defaultDateInMonth, shiftMonth, todayIso } from '@/lib/dates'
 import { fakeBackend } from '@/test/fake-backend'
 import { renderApp } from '@/test/render-app'
 
@@ -71,6 +71,41 @@ describe('Ausgaben erfassen', () => {
         note: 'Miete',
       }),
     )
+  })
+})
+
+describe('Datum der Schnelleingabe', () => {
+  it('schlägt nach Monatswechsel ein Datum im angezeigten Monat vor und zeigt die Ausgabe dort an', async () => {
+    const backend = fakeBackend()
+    const user = userEvent.setup()
+    renderApp('/ausgaben')
+    const vormonat = shiftMonth(currentMonth(), -1)
+
+    await user.click(await screen.findByRole('button', { name: 'Vorheriger Monat' }))
+    await user.click(screen.getByRole('button', { name: 'Ausgabe hinzufügen' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Neue Ausgabe' })
+    expect(within(dialog).getByLabelText('Datum')).toHaveValue(defaultDateInMonth(vormonat))
+
+    await user.type(within(dialog).getByLabelText('Betrag'), '5')
+    await user.click(await within(dialog).findByRole('button', { name: 'Wohnen' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+    await waitFor(() => expect(euro(screen.getByTestId('month-total').textContent)).toBe('5,00 €'))
+    expect(backend.requests('POST', '/api/expenses')[0].body.date.startsWith(vormonat)).toBe(true)
+  })
+
+  it('nimmt im aktuellen Monat und auf anderen Seiten das heutige Datum', async () => {
+    fakeBackend()
+    const user = userEvent.setup()
+    renderApp(`/ausgaben?monat=${currentMonth()}`)
+
+    await user.click(await screen.findByRole('button', { name: 'Ausgabe hinzufügen' }))
+    expect(within(await screen.findByRole('dialog')).getByLabelText('Datum')).toHaveValue(todayIso())
+    await user.keyboard('{Escape}')
+
+    await user.click(screen.getAllByRole('link', { name: 'Übersicht' })[0])
+    await user.click(await screen.findByRole('button', { name: 'Ausgabe hinzufügen' }))
+    expect(within(await screen.findByRole('dialog')).getByLabelText('Datum')).toHaveValue(todayIso())
   })
 })
 
