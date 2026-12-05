@@ -1,25 +1,9 @@
-import { QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
-import { AuthProvider } from '@/auth/AuthProvider'
-import { createQueryClient } from '@/lib/query-client'
 import { getToken, setToken } from '@/lib/token'
-import { routes } from '@/routes'
 import { jsonResponse, mockFetch } from '@/test/fetch-mock'
-
-function renderApp(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
-  render(
-    <QueryClientProvider client={createQueryClient()}>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
-    </QueryClientProvider>,
-  )
-  return router
-}
+import { renderApp } from '@/test/render-app'
 
 const expiresAt = () => new Date(Date.now() + 3_600_000).toISOString()
 

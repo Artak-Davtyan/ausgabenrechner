@@ -50,12 +50,36 @@ class CategoryServiceTest {
     }
 
     @Test
-    void legtKategorieMitBereinigtemNamenAn() {
+    void legtKategorieMitBereinigtemNamenUndStandardfarbeAn() {
         when(categoryRepository.save(any(Category.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CategoryResponse response = service.create(new CategoryRequest("  Hobby "));
 
         assertThat(response.name()).isEqualTo("Hobby");
+        assertThat(response.color()).isEqualTo("#64748b");
+        assertThat(response.icon()).isEqualTo("tag");
+    }
+
+    @Test
+    void uebernimmtFarbeKleingeschriebenUndIcon() {
+        when(categoryRepository.save(any(Category.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        CategoryResponse response = service.create(new CategoryRequest("Hobby", "#AABBCC", "gamepad-2"));
+
+        assertThat(response.color()).isEqualTo("#aabbcc");
+        assertThat(response.icon()).isEqualTo("gamepad-2");
+    }
+
+    @Test
+    void aendernOhneFarbeUndIconBehaeltSieBei() {
+        Category category = new Category(USER_ID, "Alt", "#16a34a", "shopping-cart");
+        when(categoryRepository.findByIdAndUserId(1L, USER_ID)).thenReturn(Optional.of(category));
+
+        CategoryResponse response = service.update(1L, new CategoryRequest("Neu"));
+
+        assertThat(response.name()).isEqualTo("Neu");
+        assertThat(response.color()).isEqualTo("#16a34a");
+        assertThat(response.icon()).isEqualTo("shopping-cart");
     }
 
     @Test
@@ -68,7 +92,7 @@ class CategoryServiceTest {
 
     @Test
     void umbenennenAufVorhandenenNamenErgibtKonflikt() {
-        when(categoryRepository.findByIdAndUserId(1L, USER_ID)).thenReturn(Optional.of(new Category(USER_ID, "Alt")));
+        when(categoryRepository.findByIdAndUserId(1L, USER_ID)).thenReturn(Optional.of(new Category(USER_ID, "Alt", "#64748b", "tag")));
         when(categoryRepository.existsByUserIdAndNameIgnoreCaseAndIdNot(USER_ID, "Abos", 1L)).thenReturn(true);
 
         assertThatThrownBy(() -> service.update(1L, new CategoryRequest("Abos"))).isInstanceOf(ConflictException.class);
@@ -76,7 +100,7 @@ class CategoryServiceTest {
 
     @Test
     void verwendeteKategorieKannNichtGeloeschtWerden() {
-        Category category = new Category(USER_ID, "Abos");
+        Category category = new Category(USER_ID, "Abos", "#64748b", "tag");
         when(categoryRepository.findByIdAndUserId(1L, USER_ID)).thenReturn(Optional.of(category));
         when(expenseRepository.existsByCategoryId(any())).thenReturn(true);
 
@@ -86,7 +110,7 @@ class CategoryServiceTest {
 
     @Test
     void unbenutzteKategorieWirdGeloescht() {
-        Category category = new Category(USER_ID, "Hobby");
+        Category category = new Category(USER_ID, "Hobby", "#64748b", "tag");
         when(categoryRepository.findByIdAndUserId(1L, USER_ID)).thenReturn(Optional.of(category));
 
         service.delete(1L);
@@ -102,7 +126,8 @@ class CategoryServiceTest {
         ArgumentCaptor<List<Category>> captor = ArgumentCaptor.forClass(List.class);
         verify(categoryRepository).saveAll(captor.capture());
         assertThat(captor.getValue()).extracting(Category::getName)
-                .containsExactlyElementsOf(CategoryService.DEFAULT_CATEGORIES);
+                .containsExactly("Lebensmittel", "Abos", "Takeout", "Entertainment", "Wohnen", "Mobilität", "Sonstiges");
+        assertThat(captor.getValue()).extracting(Category::getColor).allMatch(c -> c.matches("^#[0-9a-f]{6}$"));
         assertThat(captor.getValue()).extracting(Category::getUserId).containsOnly(42L);
     }
 

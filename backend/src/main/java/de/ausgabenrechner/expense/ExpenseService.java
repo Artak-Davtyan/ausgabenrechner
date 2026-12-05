@@ -5,13 +5,18 @@ import de.ausgabenrechner.category.CategoryRepository;
 import de.ausgabenrechner.common.InvalidReferenceException;
 import de.ausgabenrechner.common.NotFoundException;
 import de.ausgabenrechner.user.CurrentUser;
+import java.time.YearMonth;
 import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
 public class ExpenseService {
+
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Order.desc("date"), Sort.Order.desc("id"));
 
     private final ExpenseRepository expenseRepository;
     private final CategoryRepository categoryRepository;
@@ -25,9 +30,22 @@ public class ExpenseService {
         this.currentUser = currentUser;
     }
 
+    /**
+     * Ausgaben des Nutzers, neueste zuerst.
+     *
+     * @param month      optional, nur Ausgaben dieses Monats
+     * @param categoryId optional, nur Ausgaben dieser Kategorie
+     */
     @Transactional(readOnly = true)
-    public List<ExpenseResponse> findAll() {
-        return expenseRepository.findByUserIdOrderByDateDescIdDesc(currentUser.id()).stream()
+    public List<ExpenseResponse> findAll(YearMonth month, Long categoryId) {
+        Specification<Expense> spec = ExpenseSpecifications.ofUser(currentUser.id());
+        if (month != null) {
+            spec = spec.and(ExpenseSpecifications.between(month.atDay(1), month.atEndOfMonth()));
+        }
+        if (categoryId != null) {
+            spec = spec.and(ExpenseSpecifications.inCategory(categoryId));
+        }
+        return expenseRepository.findAll(spec, NEWEST_FIRST).stream()
                 .map(ExpenseResponse::from)
                 .toList();
     }

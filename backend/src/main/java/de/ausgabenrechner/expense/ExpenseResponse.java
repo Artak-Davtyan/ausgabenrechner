@@ -7,6 +7,8 @@ public record ExpenseResponse(
         long amountCents,
         Long categoryId,
         String categoryName,
+        String categoryColor,
+        String categoryIcon,
         LocalDate date,
         String note) {
 
@@ -16,6 +18,8 @@ public record ExpenseResponse(
                 expense.getAmountCents(),
                 expense.getCategory().getId(),
                 expense.getCategory().getName(),
+                expense.getCategory().getColor(),
+                expense.getCategory().getIcon(),
                 expense.getDate(),
                 expense.getNote());
     }

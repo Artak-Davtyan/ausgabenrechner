@@ -52,10 +52,10 @@ Neue Konten bekommen automatisch die Standardkategorien. Ein Token ist 30 Tage g
 |---------|------------------------|-----------------------------------------------------|
 | GET     | `/api/categories`      | Alle Kategorien                                     |
 | GET     | `/api/categories/{id}` | Eine Kategorie                                      |
-| POST    | `/api/categories`      | Anlegen: `{"name": "Hobby"}`                        |
-| PUT     | `/api/categories/{id}` | Umbenennen: `{"name": "Freizeit"}`                  |
+| POST    | `/api/categories`      | Anlegen: `{"name": "Sport", "color": "#dc2626", "icon": "dumbbell"}` (Farbe und Icon optional) |
+| PUT     | `/api/categories/{id}` | Ändern, gleicher Body (ohne Farbe/Icon bleiben diese unverändert) |
 | DELETE  | `/api/categories/{id}` | Löschen (409, wenn noch Ausgaben darauf verweisen)  |
-| GET     | `/api/expenses`        | Alle Ausgaben, neueste zuerst                       |
+| GET     | `/api/expenses`        | Ausgaben, neueste zuerst. Optional gefiltert: `?month=2026-12&categoryId=3` |
 | GET     | `/api/expenses/{id}`   | Eine Ausgabe                                        |
 | POST    | `/api/expenses`        | Anlegen (siehe Beispiel)                            |
 | PUT     | `/api/expenses/{id}`   | Ändern (gleicher Body wie beim Anlegen)             |

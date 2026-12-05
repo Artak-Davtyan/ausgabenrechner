@@ -48,7 +48,7 @@ class ExpenseServiceTest {
 
     @Test
     void legtAusgabeFuerAktuellenNutzerAnUndBereinigtNotiz() {
-        Category category = new Category(USER_ID, "Lebensmittel");
+        Category category = new Category(USER_ID, "Lebensmittel", "#64748b", "tag");
         when(categoryRepository.findByIdAndUserId(3L, USER_ID)).thenReturn(Optional.of(category));
         when(expenseRepository.save(any(Expense.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -64,7 +64,7 @@ class ExpenseServiceTest {
 
     @Test
     void leereNotizWirdZuNull() {
-        when(categoryRepository.findByIdAndUserId(3L, USER_ID)).thenReturn(Optional.of(new Category(USER_ID, "X")));
+        when(categoryRepository.findByIdAndUserId(3L, USER_ID)).thenReturn(Optional.of(new Category(USER_ID, "X", "#64748b", "tag")));
         when(expenseRepository.save(any(Expense.class))).thenAnswer(inv -> inv.getArgument(0));
 
         ExpenseResponse response = service.create(new ExpenseRequest(100L, 3L, LocalDate.of(2026, 3, 1), "   "));
@@ -91,8 +91,8 @@ class ExpenseServiceTest {
 
     @Test
     void aktualisiertAlleFelder() {
-        Category alt = new Category(USER_ID, "Alt");
-        Category neu = new Category(USER_ID, "Neu");
+        Category alt = new Category(USER_ID, "Alt", "#64748b", "tag");
+        Category neu = new Category(USER_ID, "Neu", "#64748b", "tag");
         Expense expense = new Expense(USER_ID, alt, 100, LocalDate.of(2026, 1, 1), "vorher");
         when(expenseRepository.findByIdAndUserId(5L, USER_ID)).thenReturn(Optional.of(expense));
         when(categoryRepository.findByIdAndUserId(4L, USER_ID)).thenReturn(Optional.of(neu));

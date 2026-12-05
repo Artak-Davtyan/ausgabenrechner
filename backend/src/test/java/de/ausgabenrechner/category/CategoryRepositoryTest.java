@@ -23,7 +23,7 @@ class CategoryRepositoryTest {
     void kategorienSindProNutzerGetrennt() {
         User a = userRepository.save(new User("a@example.com", "{noop}geheim123"));
         User b = userRepository.save(new User("b@example.com", "{noop}geheim123"));
-        Category kategorieVonA = categoryRepository.save(new Category(a.getId(), "Hobby"));
+        Category kategorieVonA = categoryRepository.save(new Category(a.getId(), "Hobby", "#64748b", "tag"));
 
         assertThat(categoryRepository.findByIdAndUserId(kategorieVonA.getId(), a.getId())).isPresent();
         assertThat(categoryRepository.findByIdAndUserId(kategorieVonA.getId(), b.getId())).isEmpty();
@@ -34,12 +34,12 @@ class CategoryRepositoryTest {
     void nameIstProNutzerEindeutigOhneGrossKleinschreibung() {
         User a = userRepository.save(new User("a@example.com", "{noop}geheim123"));
         User b = userRepository.save(new User("b@example.com", "{noop}geheim123"));
-        categoryRepository.save(new Category(a.getId(), "Hobby"));
+        categoryRepository.save(new Category(a.getId(), "Hobby", "#64748b", "tag"));
 
         assertThat(categoryRepository.existsByUserIdAndNameIgnoreCase(a.getId(), "HOBBY")).isTrue();
         assertThat(categoryRepository.existsByUserIdAndNameIgnoreCase(b.getId(), "Hobby")).isFalse();
 
-        assertThatThrownBy(() -> categoryRepository.saveAndFlush(new Category(a.getId(), "hobby")))
+        assertThatThrownBy(() -> categoryRepository.saveAndFlush(new Category(a.getId(), "hobby", "#64748b", "tag")))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 }
