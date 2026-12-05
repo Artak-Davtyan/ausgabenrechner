@@ -1,0 +1,44 @@
+const pad = (n: number) => String(n).padStart(2, '0')
+
+/** Heutiges Datum in lokaler Zeit als "YYYY-MM-DD". */
+export function todayIso(now = new Date()): string {
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}
+
+/** Aktueller Monat als "YYYY-MM". */
+export function currentMonth(now = new Date()): string {
+  return todayIso(now).slice(0, 7)
+}
+
+export function isValidMonth(month: string | null): month is string {
+  return month !== null && /^\d{4}-(0[1-9]|1[0-2])$/.test(month)
+}
+
+/** Verschiebt einen Monat "YYYY-MM" um delta Monate. */
+export function shiftMonth(month: string, delta: number): string {
+  const [year, m] = month.split('-').map(Number)
+  const date = new Date(year, m - 1 + delta, 1)
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`
+}
+
+/** "2026-12" → "Dezember 2026" */
+export function formatMonth(month: string): string {
+  const [year, m] = month.split('-').map(Number)
+  return new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' }).format(new Date(year, m - 1, 1))
+}
+
+/** "2026-12-05" → "Heute", "Gestern" oder "Fr., 4. Dez." */
+export function formatDay(iso: string, now = new Date()): string {
+  if (iso === todayIso(now)) return 'Heute'
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+  if (iso === todayIso(yesterday)) return 'Gestern'
+  const [year, m, d] = iso.split('-').map(Number)
+  const date = new Date(year, m - 1, d)
+  const sameYear = year === now.getFullYear()
+  return new Intl.DateTimeFormat('de-DE', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  }).format(date)
+}

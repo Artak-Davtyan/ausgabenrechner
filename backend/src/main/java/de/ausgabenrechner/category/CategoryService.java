@@ -6,6 +6,7 @@ import de.ausgabenrechner.expense.ExpenseRepository;
 import de.ausgabenrechner.recurring.RecurringExpenseRepository;
 import de.ausgabenrechner.user.CurrentUser;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,8 +15,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class CategoryService {
 
     /** Kategorien, die jeder neue Nutzer bei der Registrierung bekommt. */
-    public static final List<String> DEFAULT_CATEGORIES = List.of(
-            "Lebensmittel", "Abos", "Takeout", "Entertainment", "Wohnen", "Mobilität", "Sonstiges");
+    public static final List<DefaultCategory> DEFAULT_CATEGORIES = List.of(
+            new DefaultCategory("Lebensmittel", "#16a34a", "shopping-cart"),
+            new DefaultCategory("Abos", "#7c3aed", "repeat"),
+            new DefaultCategory("Takeout", "#ea580c", "utensils"),
+            new DefaultCategory("Entertainment", "#db2777", "film"),
+            new DefaultCategory("Wohnen", "#2563eb", "house"),
+            new DefaultCategory("Mobilität", "#0891b2", "car"),
+            new DefaultCategory("Sonstiges", "#64748b", "circle-ellipsis"));
+
+    static final String DEFAULT_COLOR = "#64748b";
+    static final String DEFAULT_ICON = "tag";
 
     private final CategoryRepository categoryRepository;
     private final ExpenseRepository expenseRepository;
@@ -50,7 +60,9 @@ public class CategoryService {
         if (categoryRepository.existsByUserIdAndNameIgnoreCase(userId, name)) {
             throw new ConflictException("Kategorie '" + name + "' existiert bereits");
         }
-        return CategoryResponse.from(categoryRepository.save(new Category(userId, name)));
+        String color = request.color() == null ? DEFAULT_COLOR : request.color().toLowerCase(Locale.ROOT);
+        String icon = request.icon() == null ? DEFAULT_ICON : request.icon();
+        return CategoryResponse.from(categoryRepository.save(new Category(userId, name, color, icon)));
     }
 
     public CategoryResponse update(Long id, CategoryRequest request) {
@@ -59,7 +71,9 @@ public class CategoryService {
         if (categoryRepository.existsByUserIdAndNameIgnoreCaseAndIdNot(currentUser.id(), name, id)) {
             throw new ConflictException("Kategorie '" + name + "' existiert bereits");
         }
-        category.setName(name);
+        String color = request.color() == null ? category.getColor() : request.color().toLowerCase(Locale.ROOT);
+        String icon = request.icon() == null ? category.getIcon() : request.icon();
+        category.update(name, color, icon);
         return CategoryResponse.from(category);
     }
 
@@ -75,7 +89,7 @@ public class CategoryService {
     /** Legt die Standardkategorien für einen neu registrierten Nutzer an. */
     public void createDefaultCategories(long userId) {
         categoryRepository.saveAll(DEFAULT_CATEGORIES.stream()
-                .map(name -> new Category(userId, name))
+                .map(c -> new Category(userId, c.name(), c.color(), c.icon()))
                 .toList());
     }
 

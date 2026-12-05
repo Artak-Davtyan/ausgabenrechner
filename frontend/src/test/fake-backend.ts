@@ -1,0 +1,92 @@
+import type { Category } from '@/api/categories'
+import type { Expense } from '@/api/expenses'
+import { setToken } from '@/lib/token'
+import { jsonResponse, mockFetch } from './fetch-mock'
+
+/**
+ * Kleines In-Memory-Backend für Komponententests. Bildet die REST-Endpunkte
+ * für Kategorien und Ausgaben nach, so wie sie das echte Backend anbietet.
+ */
+export function fakeBackend() {
+  setToken({ token: 'test', expiresAt: new Date(Date.now() + 3_600_000).toISOString() })
+
+  const categories: Category[] = [
+    { id: 1, name: 'Lebensmittel', color: '#16a34a', icon: 'shopping-cart' },
+    { id: 2, name: 'Wohnen', color: '#2563eb', icon: 'house' },
+  ]
+  const expenses: Expense[] = []
+  let nextId = 100
+
+  const toExpense = (id: number, body: Omit<Expense, 'id' | 'categoryName' | 'categoryColor' | 'categoryIcon'>) => {
+    const category = categories.find((c) => c.id === body.categoryId)!
+    return {
+      id,
+      ...body,
+      categoryName: category.name,
+      categoryColor: category.color,
+      categoryIcon: category.icon,
+    }
+  }
+
+  const fetch = mockFetch((url, init) => {
+    const { pathname, searchParams } = new URL(url, 'http://localhost')
+    const method = init.method ?? 'GET'
+    const body = init.body ? JSON.parse(String(init.body)) : undefined
+    const id = Number(pathname.split('/').pop())
+
+    if (pathname === '/api/auth/me') return jsonResponse(200, { id: 1, email: 'anna@example.com' })
+
+    if (pathname === '/api/categories' && method === 'GET') return jsonResponse(200, categories)
+    if (pathname === '/api/categories' && method === 'POST') {
+      const category = { id: nextId++, ...body }
+      categories.push(category)
+      return jsonResponse(201, category)
+    }
+    if (pathname.startsWith('/api/categories/') && method === 'PUT') {
+      Object.assign(categories.find((c) => c.id === id)!, body)
+      return jsonResponse(200, categories.find((c) => c.id === id))
+    }
+    if (pathname.startsWith('/api/categories/') && method === 'DELETE') {
+      if (expenses.some((e) => e.categoryId === id)) {
+        return jsonResponse(409, { status: 409, detail: 'Kategorie wird noch verwendet und kann nicht gelöscht werden' })
+      }
+      categories.splice(categories.findIndex((c) => c.id === id), 1)
+      return new Response(null, { status: 204 })
+    }
+
+    if (pathname === '/api/expenses' && method === 'GET') {
+      const month = searchParams.get('month')
+      const categoryId = searchParams.get('categoryId')
+      const result = expenses
+        .filter((e) => !month || e.date.startsWith(month))
+        .filter((e) => !categoryId || e.categoryId === Number(categoryId))
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
+      return jsonResponse(200, result)
+    }
+    if (pathname === '/api/expenses' && method === 'POST') {
+      const expense = toExpense(nextId++, body)
+      expenses.push(expense)
+      return jsonResponse(201, expense)
+    }
+    if (pathname.startsWith('/api/expenses/') && method === 'PUT') {
+      const index = expenses.findIndex((e) => e.id === id)
+      expenses[index] = toExpense(id, body)
+      return jsonResponse(200, expenses[index])
+    }
+    if (pathname.startsWith('/api/expenses/') && method === 'DELETE') {
+      expenses.splice(expenses.findIndex((e) => e.id === id), 1)
+      return new Response(null, { status: 204 })
+    }
+    return jsonResponse(404, { status: 404, detail: 'Nicht gefunden' })
+  })
+
+  const addExpense = (input: Pick<Expense, 'amountCents' | 'categoryId' | 'date'> & { note?: string | null }) =>
+    expenses.push(toExpense(nextId++, { note: null, ...input }))
+
+  const requests = (method: string, path: string) =>
+    fetch.mock.calls
+      .filter(([url, init]) => (init?.method ?? 'GET') === method && String(url).startsWith(path))
+      .map(([url, init]) => ({ url: String(url), body: init?.body ? JSON.parse(String(init.body)) : undefined }))
+
+  return { categories, expenses, addExpense, requests }
+}

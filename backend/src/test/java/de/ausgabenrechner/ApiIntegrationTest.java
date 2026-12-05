@@ -1,5 +1,6 @@
 package de.ausgabenrechner;
 
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -129,11 +130,54 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void ausgabenNachMonatUndKategorieFiltern() throws Exception {
+        long essen = createCategory("Essen-" + System.nanoTime());
+        long miete = createCategory("Miete-" + System.nanoTime());
+        createExpense(essen, 1000, "2026-11-30");
+        createExpense(essen, 2000, "2026-12-01");
+        createExpense(miete, 90000, "2026-12-03");
+
+        mvc.perform(get("/api/expenses?month=2026-12").header(AUTHORIZATION, auth))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].amountCents", contains(90000, 2000)));
+
+        mvc.perform(get("/api/expenses?month=2026-12&categoryId=" + essen).header(AUTHORIZATION, auth))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].amountCents", contains(2000)))
+                .andExpect(jsonPath("$[0].categoryColor").value("#64748b"));
+
+        mvc.perform(get("/api/expenses?month=Dezember").header(AUTHORIZATION, auth))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void kategorieMitFarbeUndIcon() throws Exception {
+        mvc.perform(post("/api/categories").header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Sport-%d\", \"color\": \"#16A34A\", \"icon\": \"dumbbell\"}".formatted(System.nanoTime())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.color").value("#16a34a"))
+                .andExpect(jsonPath("$.icon").value("dumbbell"));
+
+        mvc.perform(post("/api/categories").header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Kaputt\", \"color\": \"rot\", \"icon\": \"Kein Icon!\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.color").exists())
+                .andExpect(jsonPath("$.errors.icon").exists());
+    }
+
+    @Test
     void unbekannteAusgabeLiefert404() throws Exception {
         mvc.perform(get("/api/expenses/999999").header(AUTHORIZATION, auth))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
         mvc.perform(get("/api/categories/999999").header(AUTHORIZATION, auth)).andExpect(status().isNotFound());
+    }
+
+    private void createExpense(long categoryId, long amountCents, String date) throws Exception {
+        mvc.perform(post("/api/expenses").header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON).content("""
+                        {"amountCents": %d, "categoryId": %d, "date": "%s"}
+                        """.formatted(amountCents, categoryId, date)))
+                .andExpect(status().isCreated());
     }
 
     private long createCategory(String name) throws Exception {

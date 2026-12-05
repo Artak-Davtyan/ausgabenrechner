@@ -26,9 +26,9 @@
 - **Fertig, wenn:** man sich im Browser einloggen kann und die leere App sieht
 
 ## Etappe 4: Ausgaben erfassen
-- [ ] Schnelleingabe: Betrag, Kategorie per Klick, Datum (Standard heute), optional Notiz
-- [ ] Liste mit Filter nach Monat und Kategorie, Bearbeiten, Löschen
-- [ ] Kategorien verwalten (Name, Farbe, Icon)
+- [x] Schnelleingabe: Betrag, Kategorie per Klick, Datum (Standard heute), optional Notiz
+- [x] Liste mit Filter nach Monat und Kategorie, Bearbeiten, Löschen
+- [x] Kategorien verwalten (Name, Farbe, Icon)
 - **Fertig, wenn:** eine Ausgabe in unter 10 Sekunden eingetragen ist
 
 ## Etappe 5: Auswertungen

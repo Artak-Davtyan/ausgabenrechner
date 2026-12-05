@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
 
 @RepositoryTest
 class ExpenseRepositoryTest {
@@ -26,6 +27,8 @@ class ExpenseRepositoryTest {
     @Autowired
     private UserRepository userRepository;
 
+    private static final Sort NEUESTE_ZUERST = Sort.by(Sort.Order.desc("date"), Sort.Order.desc("id"));
+
     private User a;
     private User b;
     private Category kategorieA;
@@ -34,7 +37,7 @@ class ExpenseRepositoryTest {
     void setUp() {
         a = userRepository.save(new User("a@example.com", "{noop}geheim123"));
         b = userRepository.save(new User("b@example.com", "{noop}geheim123"));
-        kategorieA = categoryRepository.save(new Category(a.getId(), "Essen"));
+        kategorieA = categoryRepository.save(new Category(a.getId(), "Essen", "#64748b", "tag"));
     }
 
     @Test
@@ -51,15 +54,35 @@ class ExpenseRepositoryTest {
 
     @Test
     void listeEnthaeltNurEigeneAusgabenNeuesteZuerst() {
-        Category kategorieB = categoryRepository.save(new Category(b.getId(), "Essen"));
+        Category kategorieB = categoryRepository.save(new Category(b.getId(), "Essen", "#64748b", "tag"));
         Expense alt = expenseRepository.save(new Expense(a.getId(), kategorieA, 100, LocalDate.of(2026, 1, 1), null));
         Expense neu = expenseRepository.save(new Expense(a.getId(), kategorieA, 200, LocalDate.of(2026, 2, 1), null));
         Expense fremd = expenseRepository.save(new Expense(b.getId(), kategorieB, 300, LocalDate.of(2026, 2, 1), null));
 
-        assertThat(expenseRepository.findByUserIdOrderByDateDescIdDesc(a.getId()))
+        assertThat(expenseRepository.findAll(ExpenseSpecifications.ofUser(a.getId()), NEUESTE_ZUERST))
                 .extracting(Expense::getId)
                 .containsExactly(neu.getId(), alt.getId());
         assertThat(expenseRepository.findByIdAndUserId(fremd.getId(), a.getId())).isEmpty();
+    }
+
+    @Test
+    void filtertNachMonatUndKategorie() {
+        Category andere = categoryRepository.save(new Category(a.getId(), "Wohnen", "#2563eb", "house"));
+        Expense ende = expenseRepository.save(new Expense(a.getId(), kategorieA, 100, LocalDate.of(2026, 11, 30), null));
+        Expense anfang = expenseRepository.save(new Expense(a.getId(), kategorieA, 200, LocalDate.of(2026, 12, 1), null));
+        Expense letzterTag = expenseRepository.save(new Expense(a.getId(), kategorieA, 300, LocalDate.of(2026, 12, 31), null));
+        Expense miete = expenseRepository.save(new Expense(a.getId(), andere, 90000, LocalDate.of(2026, 12, 3), null));
+
+        var dezember = ExpenseSpecifications.ofUser(a.getId())
+                .and(ExpenseSpecifications.between(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)));
+
+        assertThat(expenseRepository.findAll(dezember, NEUESTE_ZUERST))
+                .extracting(Expense::getId)
+                .containsExactly(letzterTag.getId(), miete.getId(), anfang.getId())
+                .doesNotContain(ende.getId());
+        assertThat(expenseRepository.findAll(dezember.and(ExpenseSpecifications.inCategory(andere.getId())), NEUESTE_ZUERST))
+                .extracting(Expense::getId)
+                .containsExactly(miete.getId());
     }
 
     @Test

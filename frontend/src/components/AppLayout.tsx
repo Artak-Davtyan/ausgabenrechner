@@ -1,5 +1,7 @@
-import { ChartPie, House, ReceiptText, Settings } from 'lucide-react'
+import { ChartPie, House, Plus, ReceiptText, Settings } from 'lucide-react'
+import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
+import { ExpenseDialog } from '@/expenses/ExpenseDialog'
 import { cn } from '@/lib/utils'
 
 const navItems = [
@@ -14,6 +16,8 @@ const navItems = [
  * ab Tablet-Breite eine Seitenleiste links.
  */
 export function AppLayout() {
+  const [addOpen, setAddOpen] = useState(false)
+
   return (
     <div className="min-h-dvh md:flex">
       <aside className="hidden w-56 shrink-0 border-r bg-muted/40 md:block">
@@ -38,9 +42,19 @@ export function AppLayout() {
         </div>
       </aside>
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-24 md:pb-6">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-40 md:pb-28">
         <Outlet />
       </main>
+
+      <button
+        type="button"
+        aria-label="Ausgabe hinzufügen"
+        onClick={() => setAddOpen(true)}
+        className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none md:right-8 md:bottom-8"
+      >
+        <Plus className="size-6" />
+      </button>
+      <ExpenseDialog open={addOpen} onOpenChange={setAddOpen} />
 
       <nav
         aria-label="Hauptnavigation"
