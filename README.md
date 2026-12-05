@@ -71,6 +71,13 @@ Beispiel für eine Ausgabe (`note` ist optional):
 {"amountCents": 1299, "description": "Rewe", "categoryId": 1, "date": "2026-12-05", "note": "Wocheneinkauf"}
 ```
 
+### Auswertungen
+
+| Methode | Pfad                              | Beschreibung                                                   |
+|---------|-----------------------------------|----------------------------------------------------------------|
+| GET     | `/api/stats/month?month=2026-12`  | Summe des Monats, Summe des Vormonats, Summen pro Kategorie (größte zuerst) |
+| GET     | `/api/stats/year?year=2026`       | Summe des Jahres, Summen pro Monat (12 Werte, Index 0 = Januar) und pro Kategorie und Monat |
+
 Fehler kommen als Problem Details (`status`, `detail`, bei Validierungsfehlern zusätzlich `errors` pro Feld).
 
 ## Konfiguration

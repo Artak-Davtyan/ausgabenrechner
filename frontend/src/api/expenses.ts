@@ -1,5 +1,6 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import { STATS_KEY } from './stats'
 
 export interface Expense {
   id: number
@@ -43,7 +44,7 @@ export function useSaveExpense() {
       id === undefined
         ? api<Expense>('/api/expenses', { method: 'POST', body: input })
         : api<Expense>(`/api/expenses/${id}`, { method: 'PUT', body: input }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['expenses'] }),
+    onSuccess: () => invalidateExpenses(queryClient),
   })
 }
 
@@ -51,6 +52,11 @@ export function useDeleteExpense() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => api<void>(`/api/expenses/${id}`, { method: 'DELETE' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['expenses'] }),
+    onSuccess: () => invalidateExpenses(queryClient),
   })
+}
+
+function invalidateExpenses(queryClient: QueryClient) {
+  void queryClient.invalidateQueries({ queryKey: ['expenses'] })
+  void queryClient.invalidateQueries({ queryKey: STATS_KEY })
 }

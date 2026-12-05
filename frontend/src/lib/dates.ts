@@ -54,3 +54,16 @@ export function formatDay(iso: string, now = new Date()): string {
     ...(sameYear ? {} : { year: 'numeric' }),
   }).format(date)
 }
+
+/** Monatsnamen ohne Punkt, z. B. "Jan", "Mär", "Dez" */
+export const SHORT_MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']
+
+/** "2026-12" → "Dezember" */
+export function formatMonthName(month: string): string {
+  const [year, m] = month.split('-').map(Number)
+  return new Intl.DateTimeFormat('de-DE', { month: 'long' }).format(new Date(year, m - 1, 1))
+}
+
+export function isValidYear(year: string | null): boolean {
+  return year !== null && /^\d{4}$/.test(year) && Number(year) >= 1900
+}

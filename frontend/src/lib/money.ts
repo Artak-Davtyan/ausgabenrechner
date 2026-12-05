@@ -5,6 +5,27 @@ export function formatCents(cents: number): string {
   return euro.format(cents / 100)
 }
 
+const wholeEuro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+
+/** Kurzform für Diagrammachsen in ganzen Euro, z. B. 123456 → "1.235 €" */
+export function formatCentsCompact(cents: number): string {
+  return wholeEuro.format(cents / 100)
+}
+
+/**
+ * Veränderung in Prozent, gerundet, z. B. (1100, 1000) → 10.
+ * null, wenn es keinen Vergleichswert gibt.
+ */
+export function percentChange(current: number, previous: number): number | null {
+  if (previous === 0) return null
+  return Math.round(((current - previous) / previous) * 100)
+}
+
+/** Anteil in Prozent, gerundet, z. B. (250, 1000) → 25 */
+export function percentShare(part: number, total: number): number {
+  return total === 0 ? 0 : Math.round((part / total) * 100)
+}
+
 /** Formatiert Cent für ein Eingabefeld, z. B. 1299 → "12,99". */
 export function centsToInput(cents: number): string {
   return (cents / 100).toFixed(2).replace('.', ',')

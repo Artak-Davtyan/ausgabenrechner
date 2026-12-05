@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import { STATS_KEY } from './stats'
 
 export interface Category {
   id: number
@@ -32,8 +33,9 @@ export function useSaveCategory() {
         : api<Category>(`/api/categories/${id}`, { method: 'PUT', body: input }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: KEY })
-      // Name, Farbe und Icon erscheinen auch in der Ausgabenliste
+      // Name, Farbe und Icon erscheinen auch in der Ausgabenliste und den Auswertungen
       void queryClient.invalidateQueries({ queryKey: ['expenses'] })
+      void queryClient.invalidateQueries({ queryKey: STATS_KEY })
     },
   })
 }

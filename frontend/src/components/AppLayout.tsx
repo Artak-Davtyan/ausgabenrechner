@@ -21,8 +21,8 @@ export function AppLayout() {
   const { pathname } = useLocation()
   const [searchParams] = useSearchParams()
 
-  // Wird in der Ausgabenliste ein anderer Monat angezeigt, schlägt die Schnelleingabe ein Datum in diesem Monat vor
-  const shownMonth = pathname === '/ausgaben' ? searchParams.get('monat') : null
+  // Wird in der Übersicht oder Ausgabenliste ein anderer Monat angezeigt, schlägt die Schnelleingabe ein Datum in diesem Monat vor
+  const shownMonth = pathname === '/' || pathname === '/ausgaben' ? searchParams.get('monat') : null
   const defaultDate = isValidMonth(shownMonth) ? defaultDateInMonth(shownMonth) : undefined
 
   return (
