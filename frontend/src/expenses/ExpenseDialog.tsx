@@ -30,7 +30,7 @@ const FORM_ID = 'expense-form'
 export function ExpenseDialog({ open, onOpenChange, expense, defaultDate }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="top-4 translate-y-0 sm:top-[50%] sm:translate-y-[-50%]">
+      <DialogContent className="top-4 translate-y-0 pb-0 sm:top-[50%] sm:translate-y-[-50%]">
         {/* Inhalt wird bei jedem Öffnen neu aufgebaut, damit das Formular leer bzw. aktuell ist */}
         {open && <ExpenseDialogBody expense={expense} defaultDate={defaultDate} onClose={() => onOpenChange(false)} />}
       </DialogContent>
@@ -86,7 +86,7 @@ function ExpenseDialogBody({
     <>
       <DialogHeader>
         <DialogTitle>{isEdit ? 'Ausgabe bearbeiten' : 'Neue Ausgabe'}</DialogTitle>
-        <DialogDescription className="sr-only">Betrag, Kategorie, Datum und optional eine Notiz</DialogDescription>
+        <DialogDescription className="sr-only">Betrag, Beschreibung, Kategorie und optional Datum und Notiz</DialogDescription>
       </DialogHeader>
 
       {categories.isPending && <p className="text-sm text-muted-foreground">Kategorien werden geladen …</p>}
@@ -100,7 +100,8 @@ function ExpenseDialogBody({
           serverError={error ? (apiError?.message ?? 'Unbekannter Fehler') : null}
           serverFieldErrors={apiError?.fieldErrors}
         >
-          <DialogFooter className="gap-2">
+          {/* Buttons bleiben unten sichtbar, auch wenn das Formular auf kleinen Bildschirmen scrollt */}
+          <DialogFooter className="sticky bottom-0 -mx-6 gap-2 border-t bg-background px-6 pt-4 pb-6">
             {isEdit && (
               <Button
                 type="button"

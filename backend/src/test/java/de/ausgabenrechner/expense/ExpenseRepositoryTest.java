@@ -43,11 +43,12 @@ class ExpenseRepositoryTest {
     @Test
     void speichertBetragInCentUndLaedtKategorie() {
         Expense saved = expenseRepository.saveAndFlush(
-                new Expense(a.getId(), kategorieA, 1299, LocalDate.of(2026, 3, 1), "Wocheneinkauf"));
+                new Expense(a.getId(), kategorieA, "Rewe", 1299, LocalDate.of(2026, 3, 1), "Wocheneinkauf"));
 
         Expense loaded = expenseRepository.findByIdAndUserId(saved.getId(), a.getId()).orElseThrow();
 
         assertThat(loaded.getAmountCents()).isEqualTo(1299);
+        assertThat(loaded.getDescription()).isEqualTo("Rewe");
         assertThat(loaded.getCategory().getName()).isEqualTo("Essen");
         assertThat(loaded.getCreatedAt()).isNotNull();
     }
@@ -55,9 +56,9 @@ class ExpenseRepositoryTest {
     @Test
     void listeEnthaeltNurEigeneAusgabenNeuesteZuerst() {
         Category kategorieB = categoryRepository.save(new Category(b.getId(), "Essen", "#64748b", "tag"));
-        Expense alt = expenseRepository.save(new Expense(a.getId(), kategorieA, 100, LocalDate.of(2026, 1, 1), null));
-        Expense neu = expenseRepository.save(new Expense(a.getId(), kategorieA, 200, LocalDate.of(2026, 2, 1), null));
-        Expense fremd = expenseRepository.save(new Expense(b.getId(), kategorieB, 300, LocalDate.of(2026, 2, 1), null));
+        Expense alt = expenseRepository.save(new Expense(a.getId(), kategorieA, "Test", 100, LocalDate.of(2026, 1, 1), null));
+        Expense neu = expenseRepository.save(new Expense(a.getId(), kategorieA, "Test", 200, LocalDate.of(2026, 2, 1), null));
+        Expense fremd = expenseRepository.save(new Expense(b.getId(), kategorieB, "Test", 300, LocalDate.of(2026, 2, 1), null));
 
         assertThat(expenseRepository.findAll(ExpenseSpecifications.ofUser(a.getId()), NEUESTE_ZUERST))
                 .extracting(Expense::getId)
@@ -68,10 +69,10 @@ class ExpenseRepositoryTest {
     @Test
     void filtertNachMonatUndKategorie() {
         Category andere = categoryRepository.save(new Category(a.getId(), "Wohnen", "#2563eb", "house"));
-        Expense ende = expenseRepository.save(new Expense(a.getId(), kategorieA, 100, LocalDate.of(2026, 11, 30), null));
-        Expense anfang = expenseRepository.save(new Expense(a.getId(), kategorieA, 200, LocalDate.of(2026, 12, 1), null));
-        Expense letzterTag = expenseRepository.save(new Expense(a.getId(), kategorieA, 300, LocalDate.of(2026, 12, 31), null));
-        Expense miete = expenseRepository.save(new Expense(a.getId(), andere, 90000, LocalDate.of(2026, 12, 3), null));
+        Expense ende = expenseRepository.save(new Expense(a.getId(), kategorieA, "Test", 100, LocalDate.of(2026, 11, 30), null));
+        Expense anfang = expenseRepository.save(new Expense(a.getId(), kategorieA, "Test", 200, LocalDate.of(2026, 12, 1), null));
+        Expense letzterTag = expenseRepository.save(new Expense(a.getId(), kategorieA, "Test", 300, LocalDate.of(2026, 12, 31), null));
+        Expense miete = expenseRepository.save(new Expense(a.getId(), andere, "Test", 90000, LocalDate.of(2026, 12, 3), null));
 
         var dezember = ExpenseSpecifications.ofUser(a.getId())
                 .and(ExpenseSpecifications.between(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)));
@@ -88,14 +89,14 @@ class ExpenseRepositoryTest {
     @Test
     void datenbankLehntBetragKleinerGleichNullAb() {
         assertThatThrownBy(() -> expenseRepository.saveAndFlush(
-                new Expense(a.getId(), kategorieA, 0, LocalDate.of(2026, 1, 1), null)))
+                new Expense(a.getId(), kategorieA, "Test", 0, LocalDate.of(2026, 1, 1), null)))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
     void erkenntVerwendeteKategorie() {
         assertThat(expenseRepository.existsByCategoryId(kategorieA.getId())).isFalse();
-        expenseRepository.save(new Expense(a.getId(), kategorieA, 100, LocalDate.of(2026, 1, 1), null));
+        expenseRepository.save(new Expense(a.getId(), kategorieA, "Test", 100, LocalDate.of(2026, 1, 1), null));
         assertThat(expenseRepository.existsByCategoryId(kategorieA.getId())).isTrue();
     }
 }

@@ -91,10 +91,11 @@ export function ExpensesPage() {
                   >
                     <CategoryBadge color={expense.categoryColor} icon={expense.categoryIcon} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{expense.categoryName}</span>
-                      {expense.note && (
-                        <span className="block truncate text-sm text-muted-foreground">{expense.note}</span>
-                      )}
+                      <span className="block truncate font-medium">{expense.description}</span>
+                      <span className="block truncate text-sm text-muted-foreground">
+                        {expense.categoryName}
+                        {expense.note && ` · ${expense.note}`}
+                      </span>
                     </span>
                     <span className="font-medium tabular-nums">{formatCents(expense.amountCents)}</span>
                   </button>

@@ -52,12 +52,13 @@ class ExpenseServiceTest {
         when(categoryRepository.findByIdAndUserId(3L, USER_ID)).thenReturn(Optional.of(category));
         when(expenseRepository.save(any(Expense.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        ExpenseResponse response = service.create(new ExpenseRequest(1299L, 3L, LocalDate.of(2026, 3, 1), "  Markt  "));
+        ExpenseResponse response = service.create(new ExpenseRequest(1299L, "  Rewe ", 3L, LocalDate.of(2026, 3, 1), "  Markt  "));
 
         ArgumentCaptor<Expense> captor = ArgumentCaptor.forClass(Expense.class);
         verify(expenseRepository).save(captor.capture());
         assertThat(captor.getValue().getUserId()).isEqualTo(USER_ID);
         assertThat(captor.getValue().getNote()).isEqualTo("Markt");
+        assertThat(captor.getValue().getDescription()).isEqualTo("Rewe");
         assertThat(response.amountCents()).isEqualTo(1299);
         assertThat(response.categoryName()).isEqualTo("Lebensmittel");
     }
@@ -67,7 +68,7 @@ class ExpenseServiceTest {
         when(categoryRepository.findByIdAndUserId(3L, USER_ID)).thenReturn(Optional.of(new Category(USER_ID, "X", "#64748b", "tag")));
         when(expenseRepository.save(any(Expense.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        ExpenseResponse response = service.create(new ExpenseRequest(100L, 3L, LocalDate.of(2026, 3, 1), "   "));
+        ExpenseResponse response = service.create(new ExpenseRequest(100L, "Test", 3L, LocalDate.of(2026, 3, 1), "   "));
 
         assertThat(response.note()).isNull();
     }
@@ -76,7 +77,7 @@ class ExpenseServiceTest {
     void fremdeOderUnbekannteKategorieWirdAbgelehnt() {
         when(categoryRepository.findByIdAndUserId(99L, USER_ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.create(new ExpenseRequest(100L, 99L, LocalDate.of(2026, 3, 1), null)))
+        assertThatThrownBy(() -> service.create(new ExpenseRequest(100L, "Test", 99L, LocalDate.of(2026, 3, 1), null)))
                 .isInstanceOf(InvalidReferenceException.class);
         verify(expenseRepository, never()).save(any());
     }
@@ -93,15 +94,16 @@ class ExpenseServiceTest {
     void aktualisiertAlleFelder() {
         Category alt = new Category(USER_ID, "Alt", "#64748b", "tag");
         Category neu = new Category(USER_ID, "Neu", "#64748b", "tag");
-        Expense expense = new Expense(USER_ID, alt, 100, LocalDate.of(2026, 1, 1), "vorher");
+        Expense expense = new Expense(USER_ID, alt, "Rewe", 100, LocalDate.of(2026, 1, 1), "vorher");
         when(expenseRepository.findByIdAndUserId(5L, USER_ID)).thenReturn(Optional.of(expense));
         when(categoryRepository.findByIdAndUserId(4L, USER_ID)).thenReturn(Optional.of(neu));
 
-        ExpenseResponse response = service.update(5L, new ExpenseRequest(250L, 4L, LocalDate.of(2026, 2, 2), "nachher"));
+        ExpenseResponse response = service.update(5L, new ExpenseRequest(250L, "Lidl", 4L, LocalDate.of(2026, 2, 2), "nachher"));
 
         assertThat(response.amountCents()).isEqualTo(250);
         assertThat(response.categoryName()).isEqualTo("Neu");
         assertThat(response.date()).isEqualTo(LocalDate.of(2026, 2, 2));
         assertThat(response.note()).isEqualTo("nachher");
+        assertThat(response.description()).isEqualTo("Lidl");
     }
 }

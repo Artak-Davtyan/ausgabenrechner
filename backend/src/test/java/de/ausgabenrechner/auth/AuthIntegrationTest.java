@@ -127,7 +127,7 @@ class AuthIntegrationTest {
         long kategorieVonB = firstCategoryId(b);
         String expense = mvc.perform(post("/api/expenses").header(AUTHORIZATION, b)
                         .contentType(MediaType.APPLICATION_JSON).content("""
-                                {"amountCents": 4200, "categoryId": %d, "date": "2026-12-01", "note": "geheim"}
+                                {"amountCents": 4200, "description": "Test", "categoryId": %d, "date": "2026-12-01", "note": "geheim"}
                                 """.formatted(kategorieVonB)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
@@ -147,7 +147,7 @@ class AuthIntegrationTest {
         // A kann Daten von B weder ändern noch löschen noch mitbenutzen
         mvc.perform(put("/api/expenses/" + ausgabeVonB).header(AUTHORIZATION, a)
                         .contentType(MediaType.APPLICATION_JSON).content("""
-                                {"amountCents": 1, "categoryId": %d, "date": "2026-12-01"}
+                                {"amountCents": 1, "description": "Test", "categoryId": %d, "date": "2026-12-01"}
                                 """.formatted(firstCategoryId(a))))
                 .andExpect(status().isNotFound());
         mvc.perform(delete("/api/expenses/" + ausgabeVonB).header(AUTHORIZATION, a))
@@ -159,7 +159,7 @@ class AuthIntegrationTest {
                 .andExpect(status().isNotFound());
         mvc.perform(post("/api/expenses").header(AUTHORIZATION, a)
                         .contentType(MediaType.APPLICATION_JSON).content("""
-                                {"amountCents": 100, "categoryId": %d, "date": "2026-12-01"}
+                                {"amountCents": 100, "description": "Test", "categoryId": %d, "date": "2026-12-01"}
                                 """.formatted(kategorieVonB)))
                 .andExpect(status().isBadRequest());
 

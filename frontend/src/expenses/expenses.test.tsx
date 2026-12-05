@@ -19,22 +19,26 @@ describe('Ausgaben erfassen', () => {
     // Betragsfeld hat direkt den Fokus
     expect(within(dialog).getByLabelText('Betrag')).toHaveFocus()
     await user.keyboard('12,99')
+    await user.type(within(dialog).getByLabelText('Beschreibung'), 'Rewe')
     await user.click(await within(dialog).findByRole('button', { name: 'Lebensmittel' }))
     await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(backend.requests('POST', '/api/expenses')[0].body).toEqual({
       amountCents: 1299,
+      description: 'Rewe',
       categoryId: 1,
       date: todayIso(),
       note: null,
     })
     expect(await screen.findByText('12,99 € gespeichert')).toBeInTheDocument()
     expect(euro(screen.getByTestId('month-total').textContent)).toBe('12,99 €')
-    expect(screen.getByRole('button', { name: /Lebensmittel/ })).toBeInTheDocument()
+    // In der Liste steht die Beschreibung oben, die Kategorie darunter
+    const eintrag = screen.getByRole('button', { name: /Rewe/ })
+    expect(eintrag).toHaveTextContent('Lebensmittel')
   })
 
-  it('prüft Betrag und Kategorie vor dem Speichern', async () => {
+  it('prüft Betrag, Beschreibung und Kategorie vor dem Speichern', async () => {
     const backend = fakeBackend()
     const user = userEvent.setup()
     renderApp('/')
@@ -46,6 +50,7 @@ describe('Ausgaben erfassen', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
     expect(within(dialog).getByText(/gültigen Betrag/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/wofür oder wo/)).toBeInTheDocument()
     expect(within(dialog).getByText('Bitte eine Kategorie wählen')).toBeInTheDocument()
     expect(backend.requests('POST', '/api/expenses')).toHaveLength(0)
   })
@@ -58,17 +63,19 @@ describe('Ausgaben erfassen', () => {
     await user.click(await screen.findByRole('button', { name: 'Ausgabe hinzufügen' }))
     const dialog = await screen.findByRole('dialog')
     await user.click(await within(dialog).findByRole('button', { name: 'Wohnen' }))
-    await user.clear(within(dialog).getByLabelText('Datum'))
-    await user.type(within(dialog).getByLabelText('Datum'), '2026-11-01')
-    await user.type(within(dialog).getByLabelText('Notiz'), 'Miete')
+    await user.clear(within(dialog).getByLabelText(/^Datum/))
+    await user.type(within(dialog).getByLabelText(/^Datum/), '2026-11-01')
+    await user.type(within(dialog).getByLabelText(/^Notiz/), 'Dezember')
+    await user.type(within(dialog).getByLabelText('Beschreibung'), 'Miete')
     await user.type(within(dialog).getByLabelText('Betrag'), '900{Enter}')
 
     await waitFor(() =>
       expect(backend.requests('POST', '/api/expenses')[0]?.body).toEqual({
         amountCents: 90000,
+        description: 'Miete',
         categoryId: 2,
         date: '2026-11-01',
-        note: 'Miete',
+        note: 'Dezember',
       }),
     )
   })
@@ -84,9 +91,10 @@ describe('Datum der Schnelleingabe', () => {
     await user.click(await screen.findByRole('button', { name: 'Vorheriger Monat' }))
     await user.click(screen.getByRole('button', { name: 'Ausgabe hinzufügen' }))
     const dialog = await screen.findByRole('dialog', { name: 'Neue Ausgabe' })
-    expect(within(dialog).getByLabelText('Datum')).toHaveValue(defaultDateInMonth(vormonat))
+    expect(within(dialog).getByLabelText(/^Datum/)).toHaveValue(defaultDateInMonth(vormonat))
 
     await user.type(within(dialog).getByLabelText('Betrag'), '5')
+    await user.type(within(dialog).getByLabelText('Beschreibung'), 'Hausmeister')
     await user.click(await within(dialog).findByRole('button', { name: 'Wohnen' }))
     await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
@@ -100,12 +108,30 @@ describe('Datum der Schnelleingabe', () => {
     renderApp(`/ausgaben?monat=${currentMonth()}`)
 
     await user.click(await screen.findByRole('button', { name: 'Ausgabe hinzufügen' }))
-    expect(within(await screen.findByRole('dialog')).getByLabelText('Datum')).toHaveValue(todayIso())
+    expect(within(await screen.findByRole('dialog')).getByLabelText(/^Datum/)).toHaveValue(todayIso())
     await user.keyboard('{Escape}')
 
     await user.click(screen.getAllByRole('link', { name: 'Übersicht' })[0])
     await user.click(await screen.findByRole('button', { name: 'Ausgabe hinzufügen' }))
-    expect(within(await screen.findByRole('dialog')).getByLabelText('Datum')).toHaveValue(todayIso())
+    expect(within(await screen.findByRole('dialog')).getByLabelText(/^Datum/)).toHaveValue(todayIso())
+  })
+})
+
+describe('Optionales Datum', () => {
+  it('nimmt das vorgeschlagene Datum, wenn das Feld geleert wurde', async () => {
+    const backend = fakeBackend()
+    const user = userEvent.setup()
+    renderApp('/')
+
+    await user.click(await screen.findByRole('button', { name: 'Ausgabe hinzufügen' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.type(within(dialog).getByLabelText('Betrag'), '3,50')
+    await user.type(within(dialog).getByLabelText('Beschreibung'), 'Bäcker')
+    await user.click(await within(dialog).findByRole('button', { name: 'Lebensmittel' }))
+    await user.clear(within(dialog).getByLabelText(/^Datum/))
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+    await waitFor(() => expect(backend.requests('POST', '/api/expenses')[0]?.body.date).toBe(todayIso()))
   })
 })
 
@@ -114,7 +140,7 @@ describe('Ausgabenliste', () => {
     const backend = fakeBackend()
     backend.addExpense({ amountCents: 1000, categoryId: 1, date: '2026-11-15' })
     backend.addExpense({ amountCents: 2000, categoryId: 1, date: '2026-12-02' })
-    backend.addExpense({ amountCents: 90000, categoryId: 2, date: '2026-12-01', note: 'Miete' })
+    backend.addExpense({ amountCents: 90000, description: 'Miete', categoryId: 2, date: '2026-12-01' })
     const user = userEvent.setup()
     const router = renderApp('/ausgaben?monat=2026-12')
 
@@ -142,7 +168,7 @@ describe('Ausgabenliste', () => {
 
   it('bearbeitet und löscht eine Ausgabe', async () => {
     const backend = fakeBackend()
-    backend.addExpense({ amountCents: 1299, categoryId: 1, date: '2026-12-02', note: 'Markt' })
+    backend.addExpense({ amountCents: 1299, description: 'Markt', categoryId: 1, date: '2026-12-02', note: 'Wocheneinkauf' })
     const user = userEvent.setup()
     renderApp('/ausgaben?monat=2026-12')
 
@@ -150,6 +176,8 @@ describe('Ausgabenliste', () => {
     let dialog = await screen.findByRole('dialog', { name: 'Ausgabe bearbeiten' })
     const amount = within(dialog).getByLabelText('Betrag')
     expect(amount).toHaveValue('12,99')
+    expect(within(dialog).getByLabelText('Beschreibung')).toHaveValue('Markt')
+    expect(within(dialog).getByLabelText(/^Notiz/)).toHaveValue('Wocheneinkauf')
     expect(within(dialog).getByRole('button', { name: 'Lebensmittel' })).toHaveAttribute('aria-pressed', 'true')
 
     await user.clear(amount)
@@ -158,7 +186,11 @@ describe('Ausgabenliste', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
     await waitFor(() => expect(euro(screen.getByTestId('month-total').textContent)).toBe('15,00 €'))
-    expect(backend.requests('PUT', '/api/expenses/')[0].body).toMatchObject({ amountCents: 1500, categoryId: 2 })
+    expect(backend.requests('PUT', '/api/expenses/')[0].body).toMatchObject({
+      amountCents: 1500,
+      description: 'Markt',
+      categoryId: 2,
+    })
 
     await user.click(screen.getByRole('button', { name: /Markt/ }))
     dialog = await screen.findByRole('dialog', { name: 'Ausgabe bearbeiten' })

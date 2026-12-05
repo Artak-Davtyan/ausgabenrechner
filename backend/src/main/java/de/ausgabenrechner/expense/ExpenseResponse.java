@@ -5,6 +5,7 @@ import java.time.LocalDate;
 public record ExpenseResponse(
         Long id,
         long amountCents,
+        String description,
         Long categoryId,
         String categoryName,
         String categoryColor,
@@ -16,6 +17,7 @@ public record ExpenseResponse(
         return new ExpenseResponse(
                 expense.getId(),
                 expense.getAmountCents(),
+                expense.getDescription(),
                 expense.getCategory().getId(),
                 expense.getCategory().getName(),
                 expense.getCategory().getColor(),
