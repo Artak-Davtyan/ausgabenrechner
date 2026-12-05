@@ -1,6 +1,7 @@
 package de.ausgabenrechner;
 
 import static org.hamcrest.Matchers.hasItem;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -10,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -29,11 +31,18 @@ class ApiIntegrationTest {
     @Autowired
     private MockMvc mvc;
 
+    private String auth;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        auth = ApiTestSupport.registerNewUser(mvc);
+    }
+
     @Test
     void ausgabeAnlegenAendernAbfragenLoeschen() throws Exception {
         long kategorieId = createCategory("Reisen-" + System.nanoTime());
 
-        String created = mvc.perform(post("/api/expenses").contentType(MediaType.APPLICATION_JSON).content("""
+        String created = mvc.perform(post("/api/expenses").header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON).content("""
                         {"amountCents": 1299, "categoryId": %d, "date": "2026-03-01", "note": "Zugticket"}
                         """.formatted(kategorieId)))
                 .andExpect(status().isCreated())
@@ -43,28 +52,28 @@ class ApiIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         long id = ((Number) JsonPath.read(created, "$.id")).longValue();
 
-        mvc.perform(put("/api/expenses/" + id).contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(put("/api/expenses/" + id).header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON).content("""
                         {"amountCents": 1500, "categoryId": %d, "date": "2026-03-02"}
                         """.formatted(kategorieId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.amountCents").value(1500))
                 .andExpect(jsonPath("$.note").doesNotExist());
 
-        mvc.perform(get("/api/expenses/" + id))
+        mvc.perform(get("/api/expenses/" + id).header(AUTHORIZATION, auth))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.date").value("2026-03-02"));
 
-        mvc.perform(get("/api/expenses"))
+        mvc.perform(get("/api/expenses").header(AUTHORIZATION, auth))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].id", hasItem((int) id)));
 
-        mvc.perform(delete("/api/expenses/" + id)).andExpect(status().isNoContent());
-        mvc.perform(get("/api/expenses/" + id)).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/expenses/" + id).header(AUTHORIZATION, auth)).andExpect(status().isNoContent());
+        mvc.perform(get("/api/expenses/" + id).header(AUTHORIZATION, auth)).andExpect(status().isNotFound());
     }
 
     @Test
     void ungueltigeAusgabeLiefertFeldfehler() throws Exception {
-        mvc.perform(post("/api/expenses").contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post("/api/expenses").header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON).content("""
                         {"amountCents": -5}
                         """))
                 .andExpect(status().isBadRequest())
@@ -75,7 +84,7 @@ class ApiIntegrationTest {
 
     @Test
     void unbekannteKategorieLiefert400() throws Exception {
-        mvc.perform(post("/api/expenses").contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post("/api/expenses").header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON).content("""
                         {"amountCents": 100, "categoryId": 999999, "date": "2026-03-01"}
                         """))
                 .andExpect(status().isBadRequest())
@@ -84,51 +93,51 @@ class ApiIntegrationTest {
 
     @Test
     void kategorienVerwalten() throws Exception {
-        mvc.perform(get("/api/categories"))
+        mvc.perform(get("/api/categories").header(AUTHORIZATION, auth))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].name", hasItem("Lebensmittel")));
 
         String name = "Hobby-" + System.nanoTime();
         long id = createCategory(name);
 
-        mvc.perform(post("/api/categories").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/categories").header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"" + name.toUpperCase() + "\"}"))
                 .andExpect(status().isConflict());
 
-        mvc.perform(put("/api/categories/" + id).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/categories/" + id).header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"" + name + "-neu\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value(name + "-neu"));
 
-        mvc.perform(post("/api/categories").contentType(MediaType.APPLICATION_JSON).content("{\"name\": \"  \"}"))
+        mvc.perform(post("/api/categories").header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON).content("{\"name\": \"  \"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.name").exists());
 
-        mvc.perform(delete("/api/categories/" + id)).andExpect(status().isNoContent());
-        mvc.perform(get("/api/categories/" + id)).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/categories/" + id).header(AUTHORIZATION, auth)).andExpect(status().isNoContent());
+        mvc.perform(get("/api/categories/" + id).header(AUTHORIZATION, auth)).andExpect(status().isNotFound());
     }
 
     @Test
     void verwendeteKategorieKannNichtGeloeschtWerden() throws Exception {
         long kategorieId = createCategory("Belegt-" + System.nanoTime());
-        mvc.perform(post("/api/expenses").contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post("/api/expenses").header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON).content("""
                         {"amountCents": 100, "categoryId": %d, "date": "2026-03-01"}
                         """.formatted(kategorieId)))
                 .andExpect(status().isCreated());
 
-        mvc.perform(delete("/api/categories/" + kategorieId)).andExpect(status().isConflict());
+        mvc.perform(delete("/api/categories/" + kategorieId).header(AUTHORIZATION, auth)).andExpect(status().isConflict());
     }
 
     @Test
     void unbekannteAusgabeLiefert404() throws Exception {
-        mvc.perform(get("/api/expenses/999999"))
+        mvc.perform(get("/api/expenses/999999").header(AUTHORIZATION, auth))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
-        mvc.perform(get("/api/categories/999999")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/categories/999999").header(AUTHORIZATION, auth)).andExpect(status().isNotFound());
     }
 
     private long createCategory(String name) throws Exception {
-        String body = mvc.perform(post("/api/categories").contentType(MediaType.APPLICATION_JSON)
+        String body = mvc.perform(post("/api/categories").header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"" + name + "\"}"))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();

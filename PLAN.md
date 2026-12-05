@@ -15,8 +15,8 @@
 - **Fertig, wenn:** Ausgaben per Postman angelegt, geändert, gelöscht und abgefragt werden können
 
 ## Etappe 2: Login
-- [ ] Registrierung und Login mit Spring Security und JWT
-- [ ] Daten pro Nutzer getrennt
+- [x] Registrierung und Login mit Spring Security und JWT
+- [x] Daten pro Nutzer getrennt
 - **Fertig, wenn:** Endpunkte ohne Token gesperrt sind und Nutzer A keine Daten von Nutzer B sieht
 
 ## Etappe 3: Frontend-Grundgerüst

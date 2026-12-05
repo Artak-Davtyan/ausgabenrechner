@@ -12,10 +12,12 @@ import de.ausgabenrechner.common.NotFoundException;
 import de.ausgabenrechner.expense.ExpenseRepository;
 import de.ausgabenrechner.recurring.RecurringExpenseRepository;
 import de.ausgabenrechner.user.CurrentUser;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -90,6 +92,18 @@ class CategoryServiceTest {
         service.delete(1L);
 
         verify(categoryRepository).delete(category);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void legtStandardkategorienFuerNeuenNutzerAn() {
+        service.createDefaultCategories(42L);
+
+        ArgumentCaptor<List<Category>> captor = ArgumentCaptor.forClass(List.class);
+        verify(categoryRepository).saveAll(captor.capture());
+        assertThat(captor.getValue()).extracting(Category::getName)
+                .containsExactlyElementsOf(CategoryService.DEFAULT_CATEGORIES);
+        assertThat(captor.getValue()).extracting(Category::getUserId).containsOnly(42L);
     }
 
     @Test

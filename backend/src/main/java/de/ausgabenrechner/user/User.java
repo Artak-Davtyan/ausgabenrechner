@@ -20,7 +20,7 @@ public class User {
     @Column(nullable = false)
     private String email;
 
-    @Column(name = "password_hash")
+    @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -29,8 +29,9 @@ public class User {
     protected User() {
     }
 
-    public User(String email) {
+    public User(String email, String passwordHash) {
         this.email = email;
+        this.passwordHash = passwordHash;
     }
 
     @PrePersist

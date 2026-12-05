@@ -20,19 +20,9 @@ class CategoryRepositoryTest {
     private UserRepository userRepository;
 
     @Test
-    void standardnutzerHatDieStandardkategorien() {
-        User standard = userRepository.findByEmailIgnoreCase("standard@ausgabenrechner.local").orElseThrow();
-
-        assertThat(categoryRepository.findByUserIdOrderByNameAsc(standard.getId()))
-                .extracting(Category::getName)
-                .containsExactly("Abos", "Entertainment", "Lebensmittel", "Mobilität",
-                        "Sonstiges", "Takeout", "Wohnen");
-    }
-
-    @Test
     void kategorienSindProNutzerGetrennt() {
-        User a = userRepository.save(new User("a@example.com"));
-        User b = userRepository.save(new User("b@example.com"));
+        User a = userRepository.save(new User("a@example.com", "{noop}geheim123"));
+        User b = userRepository.save(new User("b@example.com", "{noop}geheim123"));
         Category kategorieVonA = categoryRepository.save(new Category(a.getId(), "Hobby"));
 
         assertThat(categoryRepository.findByIdAndUserId(kategorieVonA.getId(), a.getId())).isPresent();
@@ -42,8 +32,8 @@ class CategoryRepositoryTest {
 
     @Test
     void nameIstProNutzerEindeutigOhneGrossKleinschreibung() {
-        User a = userRepository.save(new User("a@example.com"));
-        User b = userRepository.save(new User("b@example.com"));
+        User a = userRepository.save(new User("a@example.com", "{noop}geheim123"));
+        User b = userRepository.save(new User("b@example.com", "{noop}geheim123"));
         categoryRepository.save(new Category(a.getId(), "Hobby"));
 
         assertThat(categoryRepository.existsByUserIdAndNameIgnoreCase(a.getId(), "HOBBY")).isTrue();

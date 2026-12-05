@@ -32,8 +32,8 @@ class ExpenseRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        a = userRepository.save(new User("a@example.com"));
-        b = userRepository.save(new User("b@example.com"));
+        a = userRepository.save(new User("a@example.com", "{noop}geheim123"));
+        b = userRepository.save(new User("b@example.com", "{noop}geheim123"));
         kategorieA = categoryRepository.save(new Category(a.getId(), "Essen"));
     }
 
