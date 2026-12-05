@@ -20,6 +20,17 @@ cd frontend && npm install && npm run dev  # 3. Frontend auf http://localhost:51
 Die App läuft dann unter http://localhost:5173. Das Frontend leitet alle Anfragen an `/api`
 im Entwicklungsmodus an das Backend weiter.
 
+### Testdaten
+
+Während der Entwicklung gibt es ein eigenes Testkonto mit Beispielausgaben der letzten 24 Monate
+(Miete, Einkäufe, Abos, Urlaub im August, Geschenke im Dezember, eine Werkstattrechnung als Ausreißer).
+Das Backend muss laufen, dann `testdaten.cmd` doppelklicken (oder `node scripts/testdaten.mjs`).
+
+- Anmelden mit `test@ausgabenrechner.local` / `testdaten123`
+- Erneutes Ausführen ersetzt die Testausgaben, es entstehen keine doppelten Einträge
+- `testdaten.cmd --loeschen` leert das Testkonto wieder
+- Echte Konten werden nicht verändert
+
 Tests:
 
 ```bash
