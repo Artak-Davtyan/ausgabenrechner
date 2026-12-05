@@ -58,15 +58,16 @@ public class ExpenseService {
     public ExpenseResponse create(ExpenseRequest request) {
         long userId = currentUser.id();
         Category category = loadCategory(request.categoryId(), userId);
-        Expense expense = new Expense(userId, category, request.amountCents(), request.date(),
-                normalizeNote(request.note()));
+        Expense expense = new Expense(userId, category, request.description().strip(), request.amountCents(),
+                request.date(), normalizeNote(request.note()));
         return ExpenseResponse.from(expenseRepository.save(expense));
     }
 
     public ExpenseResponse update(Long id, ExpenseRequest request) {
         Expense expense = load(id);
         Category category = loadCategory(request.categoryId(), currentUser.id());
-        expense.update(category, request.amountCents(), request.date(), normalizeNote(request.note()));
+        expense.update(category, request.description().strip(), request.amountCents(), request.date(),
+                normalizeNote(request.note()));
         return ExpenseResponse.from(expense);
     }
 

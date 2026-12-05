@@ -80,8 +80,9 @@ export function fakeBackend() {
     return jsonResponse(404, { status: 404, detail: 'Nicht gefunden' })
   })
 
-  const addExpense = (input: Pick<Expense, 'amountCents' | 'categoryId' | 'date'> & { note?: string | null }) =>
-    expenses.push(toExpense(nextId++, { note: null, ...input }))
+  const addExpense = (
+    input: Pick<Expense, 'amountCents' | 'categoryId' | 'date'> & { description?: string; note?: string | null },
+  ) => expenses.push(toExpense(nextId++, { description: 'Test', note: null, ...input }))
 
   const requests = (method: string, path: string) =>
     fetch.mock.calls

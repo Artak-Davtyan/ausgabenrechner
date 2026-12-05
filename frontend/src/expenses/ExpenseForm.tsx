@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 
 export interface ExpenseFormValues {
   amountCents?: number
+  description?: string
   categoryId?: number
   date?: string
   note?: string | null
@@ -38,8 +39,11 @@ export function ExpenseForm({
   children,
 }: Props) {
   const [amount, setAmount] = useState(initial?.amountCents ? centsToInput(initial.amountCents) : '')
+  const [description, setDescription] = useState(initial?.description ?? '')
   const [categoryId, setCategoryId] = useState<number | undefined>(initial?.categoryId)
-  const [date, setDate] = useState(initial?.date ?? todayIso())
+  // Datum ist optional: bleibt das Feld leer, gilt das vorgeschlagene Datum
+  const suggestedDate = initial?.date ?? todayIso()
+  const [date, setDate] = useState(suggestedDate)
   const [note, setNote] = useState(initial?.note ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
 
@@ -48,18 +52,24 @@ export function ExpenseForm({
     const amountCents = parseAmountToCents(amount)
     const newErrors: Record<string, string> = {}
     if (amountCents === null) newErrors.amountCents = 'Bitte einen gültigen Betrag eingeben, z. B. 12,99'
+    if (description.trim() === '') newErrors.description = 'Bitte angeben, wofür oder wo, z. B. Rewe'
     if (categoryId === undefined) newErrors.categoryId = 'Bitte eine Kategorie wählen'
-    if (!date) newErrors.date = 'Bitte ein Datum wählen'
     setErrors(newErrors)
     if (Object.keys(newErrors).length > 0) return
 
-    onSubmit({ amountCents: amountCents!, categoryId: categoryId!, date, note: note.trim() === '' ? null : note.trim() })
+    onSubmit({
+      amountCents: amountCents!,
+      description: description.trim(),
+      categoryId: categoryId!,
+      date: date || suggestedDate,
+      note: note.trim() === '' ? null : note.trim(),
+    })
   }
 
   const fieldError = (field: string) => errors[field] ?? serverFieldErrors[field]
 
   return (
-    <form id={formId} onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+    <form id={formId} onSubmit={handleSubmit} noValidate className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${formId}-amount`}>Betrag</Label>
         <div className="relative">
@@ -79,6 +89,21 @@ export function ExpenseForm({
           </span>
         </div>
         {fieldError('amountCents') && <p className="text-sm text-destructive">{fieldError('amountCents')}</p>}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={`${formId}-description`}>Beschreibung</Label>
+        <Input
+          id={`${formId}-description`}
+          placeholder="z. B. Rewe, Netflix, Miete"
+          autoComplete="off"
+          enterKeyHint="next"
+          maxLength={100}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          aria-invalid={fieldError('description') ? true : undefined}
+        />
+        {fieldError('description') && <p className="text-sm text-destructive">{fieldError('description')}</p>}
       </div>
 
       <fieldset className="flex flex-col gap-2">
@@ -115,29 +140,30 @@ export function ExpenseForm({
         {fieldError('categoryId') && <p className="text-sm text-destructive">{fieldError('categoryId')}</p>}
       </fieldset>
 
-      <div className="grid grid-cols-[auto_1fr] items-start gap-3">
+      <div className="grid grid-cols-1 items-start gap-3 min-[380px]:grid-cols-[auto_minmax(0,1fr)]">
         <div className="flex flex-col gap-2">
-          <Label htmlFor={`${formId}-date`}>Datum</Label>
+          <Label htmlFor={`${formId}-date`}>
+            Datum <span className="font-normal text-muted-foreground">(optional)</span>
+          </Label>
           <Input
             id={`${formId}-date`}
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            aria-invalid={fieldError('date') ? true : undefined}
-            className="w-40"
+            className="min-[380px]:w-40"
           />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor={`${formId}-note`}>Notiz</Label>
+          <Label htmlFor={`${formId}-note`}>
+            Notiz <span className="font-normal text-muted-foreground">(optional)</span>
+          </Label>
           <Input
             id={`${formId}-note`}
-            placeholder="optional"
             maxLength={500}
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
         </div>
-        {fieldError('date') && <p className="col-span-2 text-sm text-destructive">{fieldError('date')}</p>}
       </div>
 
       {serverError && Object.keys(serverFieldErrors).length === 0 && (

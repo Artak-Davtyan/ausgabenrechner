@@ -4,6 +4,8 @@ import { api } from '@/lib/api'
 export interface Expense {
   id: number
   amountCents: number
+  /** Wofür bzw. wo, z. B. "Rewe" oder "Netflix" */
+  description: string
   categoryId: number
   categoryName: string
   categoryColor: string
@@ -15,6 +17,7 @@ export interface Expense {
 
 export interface ExpenseInput {
   amountCents: number
+  description: string
   categoryId: number
   date: string
   note: string | null

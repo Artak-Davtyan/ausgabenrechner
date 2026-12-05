@@ -44,17 +44,18 @@ class ApiIntegrationTest {
         long kategorieId = createCategory("Reisen-" + System.nanoTime());
 
         String created = mvc.perform(post("/api/expenses").header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON).content("""
-                        {"amountCents": 1299, "categoryId": %d, "date": "2026-03-01", "note": "Zugticket"}
+                        {"amountCents": 1299, "description": "Deutsche Bahn", "categoryId": %d, "date": "2026-03-01", "note": "Zugticket"}
                         """.formatted(kategorieId)))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.amountCents").value(1299))
+                .andExpect(jsonPath("$.description").value("Deutsche Bahn"))
                 .andExpect(jsonPath("$.date").value("2026-03-01"))
                 .andReturn().getResponse().getContentAsString();
         long id = ((Number) JsonPath.read(created, "$.id")).longValue();
 
         mvc.perform(put("/api/expenses/" + id).header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON).content("""
-                        {"amountCents": 1500, "categoryId": %d, "date": "2026-03-02"}
+                        {"amountCents": 1500, "description": "Test", "categoryId": %d, "date": "2026-03-02"}
                         """.formatted(kategorieId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.amountCents").value(1500))
@@ -79,6 +80,7 @@ class ApiIntegrationTest {
                         """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.amountCents").exists())
+                .andExpect(jsonPath("$.errors.description").exists())
                 .andExpect(jsonPath("$.errors.categoryId").exists())
                 .andExpect(jsonPath("$.errors.date").exists());
     }
@@ -86,7 +88,7 @@ class ApiIntegrationTest {
     @Test
     void unbekannteKategorieLiefert400() throws Exception {
         mvc.perform(post("/api/expenses").header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON).content("""
-                        {"amountCents": 100, "categoryId": 999999, "date": "2026-03-01"}
+                        {"amountCents": 100, "description": "Test", "categoryId": 999999, "date": "2026-03-01"}
                         """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("Kategorie 999999 existiert nicht"));
@@ -122,7 +124,7 @@ class ApiIntegrationTest {
     void verwendeteKategorieKannNichtGeloeschtWerden() throws Exception {
         long kategorieId = createCategory("Belegt-" + System.nanoTime());
         mvc.perform(post("/api/expenses").header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON).content("""
-                        {"amountCents": 100, "categoryId": %d, "date": "2026-03-01"}
+                        {"amountCents": 100, "description": "Test", "categoryId": %d, "date": "2026-03-01"}
                         """.formatted(kategorieId)))
                 .andExpect(status().isCreated());
 
@@ -175,7 +177,7 @@ class ApiIntegrationTest {
 
     private void createExpense(long categoryId, long amountCents, String date) throws Exception {
         mvc.perform(post("/api/expenses").header(AUTHORIZATION, auth).contentType(MediaType.APPLICATION_JSON).content("""
-                        {"amountCents": %d, "categoryId": %d, "date": "%s"}
+                        {"amountCents": %d, "description": "Test", "categoryId": %d, "date": "%s"}
                         """.formatted(amountCents, categoryId, date)))
                 .andExpect(status().isCreated());
     }
