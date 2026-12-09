@@ -56,6 +56,15 @@ export function useDeleteExpense() {
   })
 }
 
+/** Löscht alle Ausgaben des angemeldeten Nutzers, liefert die Anzahl */
+export function useDeleteAllExpenses() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => api<{ deleted: number }>('/api/expenses', { method: 'DELETE' }),
+    onSuccess: () => invalidateExpenses(queryClient),
+  })
+}
+
 function invalidateExpenses(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: ['expenses'] })
   void queryClient.invalidateQueries({ queryKey: STATS_KEY })

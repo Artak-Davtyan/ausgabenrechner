@@ -62,6 +62,8 @@ Die Schnittstelle ist in [docs/API.md](docs/API.md) beschrieben, der Plan mit al
 
 **Kategorien verwalten:** In den Einstellungen eigene Kategorien anlegen, umbenennen und mit Farbe und Symbol versehen.
 
+**Daten löschen:** In den Einstellungen lassen sich alle eigenen Ausgaben auf einmal löschen, z. B. um einen Import neu zu beginnen.
+
 <table>
   <tr>
     <td><img src="docs/screenshots/erfassen.png" width="220" alt="Ausgabe eintragen"></td>

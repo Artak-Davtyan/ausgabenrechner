@@ -51,6 +51,12 @@ public class ExpenseController {
         return expenseService.update(id, request);
     }
 
+    /** Löscht alle eigenen Ausgaben, z. B. um nach dem Testen neu zu importieren */
+    @DeleteMapping
+    public DeleteAllResponse deleteAll() {
+        return expenseService.deleteAll();
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         expenseService.delete(id);

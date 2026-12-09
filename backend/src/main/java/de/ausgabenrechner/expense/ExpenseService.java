@@ -75,6 +75,11 @@ public class ExpenseService {
         expenseRepository.delete(load(id));
     }
 
+    /** Löscht alle Ausgaben des angemeldeten Nutzers, auch die importierten. Kategorien und Konto bleiben. */
+    public DeleteAllResponse deleteAll() {
+        return new DeleteAllResponse(expenseRepository.deleteAllByUserId(currentUser.id()));
+    }
+
     private Expense load(Long id) {
         return expenseRepository.findByIdAndUserId(id, currentUser.id())
                 .orElseThrow(() -> new NotFoundException("Ausgabe " + id + " nicht gefunden"));
