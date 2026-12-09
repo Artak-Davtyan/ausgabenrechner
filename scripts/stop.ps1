@@ -1,7 +1,7 @@
 # Beendet Backend und Frontend, die mit start.ps1 gestartet wurden, und stoppt die Datenbank.
 # Die Daten bleiben erhalten.
 
-$root = $PSScriptRoot
+$root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
 $pidFile = Join-Path $root '.laufende-prozesse'
 
