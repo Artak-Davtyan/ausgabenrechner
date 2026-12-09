@@ -1,7 +1,23 @@
-# ausgabenrechner
-Einfacher Ausgabenrechner für den privaten Nutzen
+# Ausgabenrechner
 
-## Lokal starten
+Private Web-App zum Erfassen und Auswerten von Ausgaben: Ausgaben schnell eintragen, nach Kategorien
+sortieren, Monats- und Jahresübersicht mit Diagrammen ansehen und Kontoauszüge von Sparkasse und PayPal
+per CSV importieren. Läuft aktuell als lokaler Prototyp auf dem eigenen Rechner.
+
+## Kurzanleitung (Windows)
+
+Einmalig installieren: [Docker Desktop](https://www.docker.com/products/docker-desktop/), Java 21 und Node.js 22.
+
+| Was        | Wie                                                                  |
+|------------|----------------------------------------------------------------------|
+| Starten    | `start.cmd` doppelklicken, nach etwa einer Minute öffnet sich der Browser |
+| Benutzen   | http://localhost:5173, beim ersten Mal ein Konto registrieren         |
+| Beenden    | `stop.cmd` doppelklicken, die Daten bleiben erhalten                  |
+| Testdaten  | bei laufender App `testdaten.cmd`, Anmeldung `test@ausgabenrechner.local` / `testdaten123` |
+
+Offene Aufgaben stehen in den [Issues](https://github.com/Artak-Davtyan/ausgabenrechner/issues), der Gesamtplan in `PLAN.md`.
+
+## Lokal starten (Details)
 
 Voraussetzungen: Java 21, Node.js 22, Docker
 
