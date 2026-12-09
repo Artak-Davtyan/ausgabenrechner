@@ -2,6 +2,7 @@ package de.ausgabenrechner;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -220,6 +221,34 @@ class ApiIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
         mvc.perform(get("/api/categories/999999").header(AUTHORIZATION, auth)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void alleEigenenAusgabenLoeschenLaesstAndereNutzerUndKategorienUnberuehrt() throws Exception {
+        long kategorieId = createCategory("Alles-" + System.nanoTime());
+        createExpense(kategorieId, 100, "2026-11-01");
+        createExpense(kategorieId, 200, "2026-12-01");
+
+        String andererNutzer = ApiTestSupport.registerNewUser(mvc);
+        String andereKategorien = mvc.perform(get("/api/categories").header(AUTHORIZATION, andererNutzer))
+                .andReturn().getResponse().getContentAsString();
+        long andereKategorie = ((Number) JsonPath.read(andereKategorien, "$[0].id")).longValue();
+        mvc.perform(post("/api/expenses").header(AUTHORIZATION, andererNutzer).contentType(MediaType.APPLICATION_JSON).content("""
+                        {"amountCents": 300, "description": "Fremd", "categoryId": %d, "date": "2026-12-01"}
+                        """.formatted(andereKategorie)))
+                .andExpect(status().isCreated());
+
+        mvc.perform(delete("/api/expenses").header(AUTHORIZATION, auth))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.deleted").value(2));
+
+        mvc.perform(get("/api/expenses").header(AUTHORIZATION, auth))
+                .andExpect(jsonPath("$", hasSize(0)));
+        mvc.perform(get("/api/categories/" + kategorieId).header(AUTHORIZATION, auth))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/expenses").header(AUTHORIZATION, andererNutzer))
+                .andExpect(jsonPath("$", hasSize(1)));
+        mvc.perform(delete("/api/expenses")).andExpect(status().isUnauthorized());
     }
 
     private void createExpense(long categoryId, long amountCents, String date) throws Exception {

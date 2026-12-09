@@ -38,6 +38,7 @@ Neue Konten bekommen automatisch die Standardkategorien. Ein Token ist 30 Tage g
 | POST    | `/api/expenses`        | Anlegen (siehe Beispiel)                            |
 | PUT     | `/api/expenses/{id}`   | Ändern (gleicher Body wie beim Anlegen)             |
 | DELETE  | `/api/expenses/{id}`   | Löschen                                             |
+| DELETE  | `/api/expenses`        | Alle eigenen Ausgaben löschen, liefert `{"deleted": 12}`. Kategorien bleiben |
 
 Beispiel für eine Ausgabe (`note` ist optional):
 

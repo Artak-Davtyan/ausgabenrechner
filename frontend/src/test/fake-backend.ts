@@ -75,6 +75,12 @@ export function fakeBackend() {
       expenses[index] = toExpense(id, body)
       return jsonResponse(200, expenses[index])
     }
+    if (pathname === '/api/expenses' && method === 'DELETE') {
+      const deleted = expenses.length
+      expenses.splice(0)
+      imports.clear()
+      return jsonResponse(200, { deleted })
+    }
     if (pathname.startsWith('/api/expenses/') && method === 'DELETE') {
       expenses.splice(expenses.findIndex((e) => e.id === id), 1)
       return new Response(null, { status: 204 })

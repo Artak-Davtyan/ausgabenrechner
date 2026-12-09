@@ -10,6 +10,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -21,6 +22,11 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long>, JpaSpec
 
     @EntityGraph(attributePaths = "category")
     Optional<Expense> findByIdAndUserId(Long id, Long userId);
+
+    /** Löscht alle Ausgaben eines Nutzers in einer Anweisung und liefert die Anzahl */
+    @Modifying(clearAutomatically = true)
+    @Query("delete from Expense e where e.userId = :userId")
+    int deleteAllByUserId(@Param("userId") long userId);
 
     boolean existsByCategoryId(Long categoryId);
 
