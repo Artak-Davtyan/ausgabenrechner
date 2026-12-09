@@ -37,11 +37,12 @@
 - [x] Jahresansicht: gestapelte Balken pro Monat, Linie pro Kategorie
 - **Fertig, wenn:** man auf einen Blick sieht, wohin das Geld gegangen ist
 
-## Etappe 6: Import (CSV und Excel)
-- [ ] Datei auswählen (CSV, XLSX), Spalten für Datum, Betrag und Beschreibung zuordnen; Zuordnung pro Quelle merken
+## Etappe 6: CSV-Import (Bank und PayPal)
+- [ ] CSV-Datei auswählen, Spalten für Datum, Betrag und Beschreibung zuordnen; Zuordnung pro Quelle merken
 - [ ] Deutsche Formate verstehen (`;`, `-12,99`, `31.12.2026`, Zeichensatz), Gutschriften überspringen
 - [ ] Vorschau vor dem Import: Kategorie-Vorschlag aus früheren Ausgaben mit gleicher Beschreibung, Zeilen abwählbar
 - [ ] Doppelte Einträge erkennen (Datum, Betrag, Beschreibung), damit ein Export mehrfach importiert werden kann
+- [ ] PayPal-Zahlungen nicht doppelt zählen, wenn sie auch im Bank-Export auftauchen
 - **Fertig, wenn:** ein Kontoauszug-Export in unter einer Minute ohne doppelte Einträge übernommen ist
 
 ## Etappe 7: Ausreißer
@@ -68,6 +69,7 @@ Diese Punkte sind bewusst verschoben:
 - [ ] PWA: Manifest, Icons, Service Worker
 - [ ] Hosting mit HTTPS: Raspberry Pi zuhause (Zugriff über Tailscale) oder VPS mit Caddy
 - [ ] Tägliches Backup per `pg_dump`, eine Kopie außerhalb des Servers, Wiederherstellung getestet
+- [ ] Excel-Import (.xlsx), baut auf dem CSV-Import auf
 - [ ] PDF-Import (Kontoauszüge, Kassenbons), voraussichtlich per KI-Auswertung
 - **Fertig, wenn:** die App auf Handy, Tablet und Desktop installiert ist und überall dieselben Daten zeigt
 

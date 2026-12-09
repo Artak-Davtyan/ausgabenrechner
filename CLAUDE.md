@@ -23,4 +23,4 @@ Webanwendung zum Erfassen und Auswerten privater Ausgaben. Läuft als PWA auf De
 - Am Ende einer Etappe: Tests laufen lassen, in `PLAN.md` abhaken, "Aktuelle Etappe" unten aktualisieren
 
 ## Aktuelle Etappe
-Etappe 6: Import (CSV und Excel)
+Etappe 6: CSV-Import (Bank und PayPal)
