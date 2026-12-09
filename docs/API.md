@@ -2,8 +2,9 @@
 
 ## Endpunkte
 
-Alle Endpunkte außer Registrierung und Login brauchen ein Token im Header
-`Authorization: Bearer <token>`. Ohne gültiges Token antwortet die API mit 401.
+So funktioniert die Anmeldung: Registrierung und Login sind offen, man schickt E-Mail und Passwort
+und bekommt ein Token zurück. Alle anderen Endpunkte brauchen dieses Token im Header
+`Authorization: Bearer <token>`, ohne gültiges Token antwortet die API mit 401.
 Jeder Nutzer sieht nur seine eigenen Kategorien und Ausgaben.
 Beträge werden immer in Cent übergeben (`1299` = 12,99 €).
 
@@ -71,3 +72,10 @@ Fehler kommen als Problem Details (`status`, `detail`, bei Validierungsfehlern z
 | `DB_PASSWORD`  | `ausgabenrechner`               |                                                          |
 | `JWT_SECRET`   | lokaler Entwicklungsschlüssel   | Schlüssel für die Tokens, mind. 32 Zeichen. **Auf dem Server unbedingt setzen.** |
 | `JWT_VALIDITY` | `30d`                           | Gültigkeit eines Tokens                                  |
+
+## Hinweise
+
+- Beträge werden immer in Cent als Ganzzahl gespeichert, nie als Kommazahl.
+- Änderungen an der Datenbank nur über Flyway-Migrationen in `backend/src/main/resources/db/migration/`.
+- CSV-Dateien werden im Browser gelesen, ans Backend gehen nur die erkannten Ausgaben.
+- Vor dem Betrieb auf einem Server `JWT_SECRET` und das Datenbank-Passwort ändern.
