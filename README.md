@@ -1,8 +1,6 @@
 # Ausgabenrechner
 
-Eine private Web-App, um die eigenen Ausgaben im Blick zu behalten: Ausgaben schnell eintragen, Kontoauszüge importieren und sehen, wohin das Geld jeden Monat geht.
-
-Die App ist ein Prototyp und läuft lokal auf dem eigenen Rechner, im Browser auf Desktop und Handy.
+Eine private Web-App (Prototyp), um die eigenen Ausgaben im Blick zu behalten: Ausgaben schnell eintragen, Kontoauszüge importieren und sehen, wohin das Geld jeden Monat geht.
 
 ## Starten und beenden
 
