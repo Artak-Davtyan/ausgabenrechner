@@ -1,11 +1,12 @@
-import { ReceiptText } from 'lucide-react'
+import { ReceiptText, Upload } from 'lucide-react'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useCategories } from '@/api/categories'
 import { useExpenses, type Expense } from '@/api/expenses'
 import { CategoryBadge } from '@/categories/CategoryBadge'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
+import { Button } from '@/components/ui/button'
 import { ExpenseDialog } from '@/expenses/ExpenseDialog'
 import { MonthSwitcher } from '@/expenses/MonthSwitcher'
 import { currentMonth, formatDay, isValidMonth } from '@/lib/dates'
@@ -39,7 +40,17 @@ export function ExpensesPage() {
 
   return (
     <>
-      <PageHeader title="Ausgaben" />
+      <PageHeader
+        title="Ausgaben"
+        action={
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/import">
+              <Upload />
+              Importieren
+            </Link>
+          </Button>
+        }
+      />
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <MonthSwitcher month={month} onChange={(m) => updateFilter({ monat: m })} />

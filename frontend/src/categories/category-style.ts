@@ -1,5 +1,6 @@
 import {
   Baby,
+  Banknote,
   Book,
   Bus,
   Car,
@@ -37,6 +38,7 @@ export const CATEGORY_ICONS: Record<string, LucideIcon> = {
   film: Film,
   house: House,
   car: Car,
+  banknote: Banknote,
   'circle-ellipsis': CircleEllipsis,
   coffee: Coffee,
   'shopping-bag': ShoppingBag,

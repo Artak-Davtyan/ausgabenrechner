@@ -22,7 +22,7 @@ im Entwicklungsmodus an das Backend weiter.
 
 ### Testdaten
 
-Während der Entwicklung gibt es ein eigenes Testkonto mit Beispielausgaben der letzten 24 Monate
+Während der Entwicklung gibt es ein eigenes Testkonto mit erfundenen Beispielausgaben für 2025 (2026 bleibt leer für eigene CSV-Importe)
 (Miete, Einkäufe, Abos, Urlaub im August, Geschenke im Dezember, eine Werkstattrechnung als Ausreißer).
 Das Backend muss laufen, dann `testdaten.cmd` doppelklicken (oder `node scripts/testdaten.mjs`).
 
@@ -88,6 +88,15 @@ Beispiel für eine Ausgabe (`note` ist optional):
 |---------|-----------------------------------|----------------------------------------------------------------|
 | GET     | `/api/stats/month?month=2026-12`  | Summe des Monats, Summe des Vormonats, Summen pro Kategorie (größte zuerst) |
 | GET     | `/api/stats/year?year=2026`       | Summe des Jahres, Summen pro Monat (12 Werte, Index 0 = Januar) und pro Kategorie und Monat |
+
+### Import
+
+Die CSV-Datei wird im Browser gelesen (Sparkasse „CSV-CAMT“, PayPal-Aktivitätsdownload), an das Backend gehen nur die erkannten Ausgaben.
+
+| Methode | Pfad                  | Beschreibung                                                                |
+|---------|-----------------------|-----------------------------------------------------------------------------|
+| POST    | `/api/import/preview` | Prüft Buchungen (`key`, `date`, `amountCents`, `payee`, `viaPaypal`): schon importiert, vermutlich doppelte PayPal-Zahlung, Vorschlag für Beschreibung und Kategorie. Speichert nichts |
+| POST    | `/api/import`         | Speichert Buchungen als Ausgaben (zusätzlich `description`, `categoryId`, `note`). Bereits importierte Kennungen werden übersprungen |
 
 Fehler kommen als Problem Details (`status`, `detail`, bei Validierungsfehlern zusätzlich `errors` pro Feld).
 

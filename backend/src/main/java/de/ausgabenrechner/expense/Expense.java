@@ -44,6 +44,18 @@ public class Expense {
     @Column(length = 500)
     private String note;
 
+    /** Eindeutige Kennung der Buchung aus dem Import, z. B. "sparkasse:3f9a…"; null bei manueller Eingabe */
+    @Column(name = "import_key", length = 64, updatable = false)
+    private String importKey;
+
+    /** Zahlungsempfänger, wie er im Import erkannt wurde, z. B. "Rewe" */
+    @Column(name = "import_payee", length = 100, updatable = false)
+    private String importPayee;
+
+    /** Über PayPal bezahlt (aus PayPal-Export oder als PayPal-Lastschrift im Bank-Export) */
+    @Column(name = "via_paypal", nullable = false, updatable = false)
+    private boolean viaPaypal;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -60,6 +72,16 @@ public class Expense {
         this.amountCents = amountCents;
         this.date = date;
         this.note = note;
+    }
+
+    /** Neue Ausgabe aus einem Import. */
+    public static Expense imported(Long userId, Category category, String description, long amountCents, LocalDate date,
+                                   String note, String importKey, String importPayee, boolean viaPaypal) {
+        Expense expense = new Expense(userId, category, description, amountCents, date, note);
+        expense.importKey = importKey;
+        expense.importPayee = importPayee;
+        expense.viaPaypal = viaPaypal;
+        return expense;
     }
 
     @PrePersist
@@ -115,5 +137,17 @@ public class Expense {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public String getImportKey() {
+        return importKey;
+    }
+
+    public String getImportPayee() {
+        return importPayee;
+    }
+
+    public boolean isViaPaypal() {
+        return viaPaypal;
     }
 }

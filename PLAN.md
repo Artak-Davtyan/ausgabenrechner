@@ -38,11 +38,13 @@
 - **Fertig, wenn:** man auf einen Blick sieht, wohin das Geld gegangen ist
 
 ## Etappe 6: CSV-Import (Bank und PayPal)
-- [ ] CSV-Datei auswählen, Spalten für Datum, Betrag und Beschreibung zuordnen; Zuordnung pro Quelle merken
-- [ ] Deutsche Formate verstehen (`;`, `-12,99`, `31.12.2026`, Zeichensatz), Gutschriften überspringen
-- [ ] Vorschau vor dem Import: Kategorie-Vorschlag aus früheren Ausgaben mit gleicher Beschreibung, Zeilen abwählbar
-- [ ] Doppelte Einträge erkennen (Datum, Betrag, Beschreibung), damit ein Export mehrfach importiert werden kann
-- [ ] PayPal-Zahlungen nicht doppelt zählen, wenn sie auch im Bank-Export auftauchen
+- [x] Format automatisch erkennen: Sparkasse „CSV-CAMT“ und PayPal-Aktivitätsdownload
+- [x] Deutsche Formate verstehen (`;`, `-12,99`, `09.12.26`, Windows-Zeichensatz), Gutschriften, vorgemerkte und PayPal-interne Buchungen überspringen
+- [x] Vorschau vor dem Import: Beschreibung und Kategorie pro Empfänger anpassen, Zeilen abwählbar, Sammelzuweisung
+- [x] Beschreibung und Kategorie pro Empfänger für den nächsten Import merken
+- [x] Doppelte Einträge erkennen, damit ein Export mehrfach importiert werden kann
+- [x] Bargeld (Geldautomat und an der Kasse) als eigene Ausgabe in der neuen Standardkategorie „Bargeld“
+- [x] PayPal-Zahlungen nicht doppelt zählen, wenn sie auch im Bank-Export auftauchen (gleicher Betrag, bis 7 Tage Abstand)
 - **Fertig, wenn:** ein Kontoauszug-Export in unter einer Minute ohne doppelte Einträge übernommen ist
 
 ## Etappe 7: Ausreißer
@@ -70,6 +72,7 @@ Diese Punkte sind bewusst verschoben:
 - [ ] Hosting mit HTTPS: Raspberry Pi zuhause (Zugriff über Tailscale) oder VPS mit Caddy
 - [ ] Tägliches Backup per `pg_dump`, eine Kopie außerhalb des Servers, Wiederherstellung getestet
 - [ ] Excel-Import (.xlsx), baut auf dem CSV-Import auf
+- [ ] Weitere Banken: freie Zuordnung der Spalten für unbekannte CSV-Formate
 - [ ] PDF-Import (Kontoauszüge, Kassenbons), voraussichtlich per KI-Auswertung
 - **Fertig, wenn:** die App auf Handy, Tablet und Desktop installiert ist und überall dieselben Daten zeigt
 

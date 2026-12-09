@@ -53,6 +53,8 @@ export function AppLayout() {
         <Outlet />
       </main>
 
+      {/* Beim Import liegt unten die Import-Leiste, dort würde der Knopf stören */}
+      {pathname !== '/import' && (
       <button
         type="button"
         aria-label="Ausgabe hinzufügen"
@@ -61,6 +63,7 @@ export function AppLayout() {
       >
         <Plus className="size-6" />
       </button>
+      )}
       <ExpenseDialog open={addOpen} onOpenChange={setAddOpen} defaultDate={defaultDate} />
 
       <nav
