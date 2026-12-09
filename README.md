@@ -1,5 +1,8 @@
 # Ausgabenrechner
 
+[![CI](https://github.com/Artak-Davtyan/ausgabenrechner/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Artak-Davtyan/ausgabenrechner/actions/workflows/ci.yml)
+[![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue.svg)](LICENSE)
+
 Eine private Web-App, um die eigenen Ausgaben im Blick zu behalten: Ausgaben schnell eintragen, Kontoauszüge importieren und sehen, wohin das Geld jeden Monat geht.
 
 Die App ist ein Prototyp und läuft lokal auf dem eigenen Rechner, im Browser auf Desktop und Handy.
@@ -75,3 +78,7 @@ Die Schnittstelle ist in [docs/API.md](docs/API.md) beschrieben, der Plan mit al
 </table>
 
 <img src="docs/screenshots/statistik.png" width="680" alt="Jahr ansehen am Desktop">
+
+## Lizenz
+
+[MIT](LICENSE)

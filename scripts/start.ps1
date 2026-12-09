@@ -1,8 +1,8 @@
 # Startet den Ausgabenrechner lokal: Datenbank, Backend und Frontend.
-# Aufruf: Doppelklick auf start.cmd oder in PowerShell .\start.ps1
-# Beenden: stop.cmd bzw. .\stop.ps1
+# Aufruf: Doppelklick auf start.cmd oder in PowerShell .\scripts\start.ps1
+# Beenden: stop.cmd bzw. .\scripts\stop.ps1
 
-$root = $PSScriptRoot
+$root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
 $pidFile = Join-Path $root '.laufende-prozesse'
 
