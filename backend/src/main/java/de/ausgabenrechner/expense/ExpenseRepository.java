@@ -1,8 +1,10 @@
 package de.ausgabenrechner.expense;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -43,4 +45,22 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long>, JpaSpec
     List<MonthlyCategoryTotal> sumByMonthAndCategory(@Param("userId") long userId,
                                                      @Param("from") LocalDate from,
                                                      @Param("to") LocalDate to);
+
+    /** Welche dieser Import-Kennungen der Nutzer schon importiert hat. */
+    @Query("select e.importKey from Expense e where e.userId = :userId and e.importKey in :keys")
+    Set<String> findImportKeys(@Param("userId") long userId, @Param("keys") Collection<String> keys);
+
+    /** Über PayPal bezahlte Ausgaben im Zeitraum, um doppelte PayPal-Zahlungen zu erkennen. */
+    @Query("select e from Expense e where e.userId = :userId and e.viaPaypal = true and e.date between :from and :to")
+    List<Expense> findPaypalExpenses(@Param("userId") long userId,
+                                     @Param("from") LocalDate from,
+                                     @Param("to") LocalDate to);
+
+    /** Zuletzt importierte Ausgabe dieses Zahlungsempfängers. */
+    @EntityGraph(attributePaths = "category")
+    Optional<Expense> findFirstByUserIdAndImportPayeeIgnoreCaseOrderByDateDescIdDesc(Long userId, String importPayee);
+
+    /** Zuletzt erfasste Ausgabe mit dieser Beschreibung. */
+    @EntityGraph(attributePaths = "category")
+    Optional<Expense> findFirstByUserIdAndDescriptionIgnoreCaseOrderByDateDescIdDesc(Long userId, String description);
 }

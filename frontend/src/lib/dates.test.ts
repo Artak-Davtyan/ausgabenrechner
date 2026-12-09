@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { currentMonth, defaultDateInMonth, formatDay, formatMonth, formatMonthName, isValidMonth, isValidYear, shiftMonth, todayIso } from './dates'
+import { currentMonth, defaultDateInMonth, formatDay, formatMonth, formatMonthName, formatShortDate, isValidMonth, isValidYear, shiftMonth, todayIso } from './dates'
 
 const now = new Date(2026, 11, 5, 23, 30) // 5. Dezember 2026, spät abends (lokale Zeit)
 
@@ -54,4 +54,10 @@ describe('Jahre und Monatsnamen', () => {
   it('nennt den Monatsnamen', () => {
     expect(formatMonthName('2026-03')).toBe('März')
   })
+})
+
+it('kurzes Datum ohne Wochentag', () => {
+  const now = new Date(2026, 11, 9)
+  expect(formatShortDate('2026-12-07', now)).toBe('7. Dez.')
+  expect(formatShortDate('2025-03-01', now)).toBe('1. März 2025')
 })

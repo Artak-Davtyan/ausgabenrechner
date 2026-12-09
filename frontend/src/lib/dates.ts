@@ -67,3 +67,13 @@ export function formatMonthName(month: string): string {
 export function isValidYear(year: string | null): boolean {
   return year !== null && /^\d{4}$/.test(year) && Number(year) >= 1900
 }
+
+/** "2026-12-07" → "7. Dez." (im laufenden Jahr) bzw. "7. Dez. 2025" */
+export function formatShortDate(iso: string, now = new Date()): string {
+  const [year, m, d] = iso.split('-').map(Number)
+  return new Intl.DateTimeFormat('de-DE', {
+    day: 'numeric',
+    month: 'short',
+    ...(year === now.getFullYear() ? {} : { year: 'numeric' }),
+  }).format(new Date(year, m - 1, d))
+}

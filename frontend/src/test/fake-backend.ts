@@ -16,6 +16,8 @@ export function fakeBackend() {
   ]
   const expenses: Expense[] = []
   let nextId = 100
+  // Import: Herkunft der importierten Ausgaben, wie im echten Backend
+  const imports = new Map<number, { key: string; payee: string; viaPaypal: boolean }>()
 
   const toExpense = (id: number, body: Omit<Expense, 'id' | 'categoryName' | 'categoryColor' | 'categoryIcon'>) => {
     const category = categories.find((c) => c.id === body.categoryId)!
@@ -77,10 +79,61 @@ export function fakeBackend() {
       expenses.splice(expenses.findIndex((e) => e.id === id), 1)
       return new Response(null, { status: 204 })
     }
+    if (pathname === '/api/import/preview') return jsonResponse(200, { rows: previewImport(body.rows) })
+    if (pathname === '/api/import') return jsonResponse(200, importRows(body.rows))
+
     if (pathname === '/api/stats/month') return jsonResponse(200, monthStats(searchParams.get('month')!))
     if (pathname === '/api/stats/year') return jsonResponse(200, yearStats(Number(searchParams.get('year'))))
     return jsonResponse(404, { status: 404, detail: 'Nicht gefunden' })
   })
+
+  type PreviewInput = { key: string; date: string; amountCents: number; payee: string; viaPaypal: boolean }
+  const source = (key: string) => key.split(':')[0]
+  const days = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000
+
+  function previewImport(rows: PreviewInput[]) {
+    const importedKeys = new Set([...imports.values()].map((i) => i.key))
+    const matched = new Set<number>()
+    return rows.map((row) => {
+      if (importedKeys.has(row.key)) return { key: row.key, duplicate: 'IMPORTED', match: null, description: null, categoryId: null }
+      const same = row.viaPaypal
+        ? expenses.find((e) => {
+            const origin = imports.get(e.id)
+            return origin?.viaPaypal && !matched.has(e.id) && source(origin.key) !== source(row.key) &&
+              e.amountCents === row.amountCents && days(e.date, row.date) <= 7
+          })
+        : undefined
+      if (same) matched.add(same.id)
+      const byPayee = expenses.find((e) => imports.get(e.id)?.payee.toLowerCase() === row.payee.toLowerCase())
+      const byDescription = expenses.find((e) => e.description.toLowerCase() === row.payee.toLowerCase())
+      return {
+        key: row.key,
+        duplicate: same ? 'PAYPAL' : null,
+        match: same ? { expenseId: same.id, description: same.description, date: same.date } : null,
+        description: byPayee?.description ?? null,
+        categoryId: (byPayee ?? byDescription)?.categoryId ?? null,
+      }
+    })
+  }
+
+  function importRows(rows: (PreviewInput & { description: string; categoryId: number; note: string | null })[]) {
+    const importedKeys = new Set([...imports.values()].map((i) => i.key))
+    let imported = 0
+    for (const row of rows) {
+      if (importedKeys.has(row.key)) continue
+      const expense = toExpense(nextId++, {
+        amountCents: row.amountCents,
+        description: row.description,
+        categoryId: row.categoryId,
+        date: row.date,
+        note: row.note,
+      })
+      expenses.push(expense)
+      imports.set(expense.id, { key: row.key, payee: row.payee, viaPaypal: row.viaPaypal })
+      imported++
+    }
+    return { imported, skipped: rows.length - imported }
+  }
 
   const sum = (list: Expense[]) => list.reduce((total, e) => total + e.amountCents, 0)
   const categoryInfo = (categoryId: number) => {
