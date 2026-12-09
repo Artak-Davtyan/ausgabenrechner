@@ -43,6 +43,7 @@
 - [x] Vorschau vor dem Import: Beschreibung und Kategorie pro Empfänger anpassen, Zeilen abwählbar, Sammelzuweisung
 - [x] Beschreibung und Kategorie pro Empfänger für den nächsten Import merken
 - [x] Doppelte Einträge erkennen, damit ein Export mehrfach importiert werden kann
+- [x] Bargeld (Geldautomat und an der Kasse) als eigene Ausgabe in der neuen Standardkategorie „Bargeld“
 - [x] PayPal-Zahlungen nicht doppelt zählen, wenn sie auch im Bank-Export auftauchen (gleicher Betrag, bis 7 Tage Abstand)
 - **Fertig, wenn:** ein Kontoauszug-Export in unter einer Minute ohne doppelte Einträge übernommen ist
 

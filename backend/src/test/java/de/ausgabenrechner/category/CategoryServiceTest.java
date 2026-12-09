@@ -126,7 +126,7 @@ class CategoryServiceTest {
         ArgumentCaptor<List<Category>> captor = ArgumentCaptor.forClass(List.class);
         verify(categoryRepository).saveAll(captor.capture());
         assertThat(captor.getValue()).extracting(Category::getName)
-                .containsExactly("Lebensmittel", "Abos", "Takeout", "Entertainment", "Wohnen", "Mobilität", "Sonstiges");
+                .containsExactly("Lebensmittel", "Abos", "Takeout", "Entertainment", "Wohnen", "Mobilität", "Bargeld", "Sonstiges");
         assertThat(captor.getValue()).extracting(Category::getColor).allMatch(c -> c.matches("^#[0-9a-f]{6}$"));
         assertThat(captor.getValue()).extracting(Category::getUserId).containsOnly(42L);
     }

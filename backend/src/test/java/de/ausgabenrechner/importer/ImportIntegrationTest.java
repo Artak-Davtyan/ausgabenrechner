@@ -33,6 +33,7 @@ class ImportIntegrationTest {
     private String auth;
     private long lebensmittel;
     private long abos;
+    private long bargeld;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -40,13 +41,14 @@ class ImportIntegrationTest {
         String categories = mvc.perform(get("/api/categories").header(AUTHORIZATION, auth)).andReturn().getResponse().getContentAsString();
         lebensmittel = id(categories, "Lebensmittel");
         abos = id(categories, "Abos");
+        bargeld = id(categories, "Bargeld");
     }
 
     @Test
     void importiertUndUeberspringtBeimZweitenMal() throws Exception {
         String body = """
                 {"rows": [
-                  {"key": "sparkasse:a1", "date": "2026-12-02", "amountCents": 3588, "description": "Rewe", "payee": "Rewe", "categoryId": %d, "note": "inkl. 10,00 € Bargeld", "viaPaypal": false},
+                  {"key": "sparkasse:a1", "date": "2026-12-02", "amountCents": 3588, "description": "Rewe", "payee": "Rewe", "categoryId": %d, "note": "Wocheneinkauf", "viaPaypal": false},
                   {"key": "sparkasse:a2", "date": "2026-12-03", "amountCents": 999, "description": "Netflix", "payee": "Netflix Services Germany", "categoryId": %d, "viaPaypal": true}
                 ]}
                 """.formatted(lebensmittel, abos);
@@ -60,7 +62,7 @@ class ImportIntegrationTest {
 
         mvc.perform(get("/api/expenses?month=2026-12").header(AUTHORIZATION, auth))
                 .andExpect(jsonPath("$[*].description", contains("Netflix", "Rewe")))
-                .andExpect(jsonPath("$[1].note").value("inkl. 10,00 € Bargeld"));
+                .andExpect(jsonPath("$[1].note").value("Wocheneinkauf"));
 
         preview("""
                 {"rows": [{"key": "sparkasse:a1", "date": "2026-12-02", "amountCents": 3588, "payee": "Rewe", "viaPaypal": false},
@@ -86,7 +88,8 @@ class ImportIntegrationTest {
                 {"rows": [
                   {"key": "sparkasse:m2", "date": "2026-12-02", "amountCents": 64000, "payee": "erika muster", "viaPaypal": false},
                   {"key": "sparkasse:r1", "date": "2026-12-03", "amountCents": 1500, "payee": "Rewe", "viaPaypal": false},
-                  {"key": "sparkasse:x1", "date": "2026-12-03", "amountCents": 1999, "payee": "OBI", "viaPaypal": false}
+                  {"key": "sparkasse:x1", "date": "2026-12-03", "amountCents": 1999, "payee": "OBI", "viaPaypal": false},
+                  {"key": "sparkasse:c1-bargeld", "date": "2026-12-03", "amountCents": 1000, "payee": "Bargeld", "viaPaypal": false}
                 ]}
                 """)
                 .andExpect(status().isOk())
@@ -94,7 +97,9 @@ class ImportIntegrationTest {
                 .andExpect(jsonPath("$.rows[0].categoryId").value(abos))
                 .andExpect(jsonPath("$.rows[1].description").value(nullValue()))
                 .andExpect(jsonPath("$.rows[1].categoryId").value(lebensmittel))
-                .andExpect(jsonPath("$.rows[2].categoryId").value(nullValue()));
+                .andExpect(jsonPath("$.rows[2].categoryId").value(nullValue()))
+                // Empfänger "Bargeld" landet ohne Vorgeschichte in der gleichnamigen Standardkategorie
+                .andExpect(jsonPath("$.rows[3].categoryId").value(bargeld));
     }
 
     @Test

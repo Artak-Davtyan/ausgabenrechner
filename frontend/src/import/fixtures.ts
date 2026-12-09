@@ -49,6 +49,7 @@ export const SPARKASSE_CSV = [
   sparkasseLine({ date: '01.12.26', text: 'ABSCHLUSS', purpose: 'Abrechnung siehe Anlage ', payee: '', amount: '0,00' }),
   sparkasseLine({ date: '30.11.26', text: 'ENTGELTABSCHLUSS', purpose: 'Entgeltabrechnung siehe Anlage ', payee: '', amount: '-10,00' }),
   sparkasseLine({ date: '30.11.26', text: 'GUTSCHR. UEBERWEISUNG', purpose: 'Gehalt November ', payee: 'Beispiel GmbH', amount: '2500,00' }),
+  sparkasseLine({ date: '21.11.26', text: 'BARGELDAUSZAHLUNG', purpose: '2026-11-20T10:00 Debitk.0 2029-12 ', payee: 'SPARKASSE MUSTERSTADT', amount: '-50,00' }),
   sparkasseLine({ date: '06.11.26', text: 'SEPA-ELV-LASTSCHRIFT', purpose: 'ROSSMANN 1757 MUSTERSTADT ', payee: 'ROSSMANN 1757 MUSTERSTADT', amount: '-16,80' }),
 ].join('\r\n')
 

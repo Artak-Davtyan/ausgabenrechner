@@ -159,6 +159,9 @@ public class ImportService {
                 .map(e -> new Suggestion(e.getDescription(), e.getCategory().getId()))
                 .or(() -> expenseRepository.findFirstByUserIdAndDescriptionIgnoreCaseOrderByDateDescIdDesc(userId, payee)
                         .map(e -> new Suggestion(null, e.getCategory().getId())))
+                // Empfänger heißt wie eine Kategorie, z. B. "Bargeld"
+                .or(() -> categoryRepository.findFirstByUserIdAndNameIgnoreCase(userId, payee)
+                        .map(c -> new Suggestion(null, c.getId())))
                 .orElse(new Suggestion(null, null));
     }
 

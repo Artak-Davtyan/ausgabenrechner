@@ -1,7 +1,8 @@
-// Legt Testdaten für die Entwicklung an: ein eigenes Testkonto mit Ausgaben der letzten 24 Monate.
+// Legt Testdaten für die Entwicklung an: ein eigenes Testkonto mit erfundenen Ausgaben für das Jahr 2025.
+// 2026 bleibt leer, damit dort echte Kontoauszüge per CSV-Import getestet werden können.
 // Echte Konten werden nicht angefasst. Das Backend muss laufen (start.cmd).
 //
-//   node scripts/testdaten.mjs            Testdaten (neu) anlegen, vorhandene Testausgaben werden ersetzt
+//   node scripts/testdaten.mjs            Testdaten für 2025 (neu) anlegen, ALLE vorhandenen Ausgaben des Testkontos werden ersetzt
 //   node scripts/testdaten.mjs --loeschen Alle Ausgaben des Testkontos löschen
 //
 // Am Ende des Projekts: mit --loeschen aufräumen und dieses Skript entfernen.
@@ -9,7 +10,7 @@
 const API = process.env.BACKEND_URL ?? 'http://localhost:8080'
 const TEST_EMAIL = 'test@ausgabenrechner.local'
 const TEST_PASSWORD = 'testdaten123'
-const MONTHS = 24
+const YEAR = 2025
 
 async function api(path, { method = 'GET', body, token } = {}) {
   let response
@@ -68,26 +69,22 @@ function random(seed) {
 const pad = (n) => String(n).padStart(2, '0')
 
 /** Erzeugt die Ausgaben als Liste von { description, category, cents, date, note }. */
-function generateExpenses(today = new Date()) {
+function generateExpenses() {
   const rnd = random(42)
   const between = (min, max) => Math.round(min + rnd() * (max - min))
   const pick = (list) => list[Math.floor(rnd() * list.length)]
   const result = []
 
-  for (let offset = MONTHS - 1; offset >= 0; offset--) {
-    const first = new Date(today.getFullYear(), today.getMonth() - offset, 1)
-    const year = first.getFullYear()
-    const month = first.getMonth() + 1
-    const daysInMonth = new Date(year, month, 0).getDate()
-    // Im laufenden Monat nur bis heute
-    const lastDay = offset === 0 ? today.getDate() : daysInMonth
+  for (let month = 1; month <= 12; month++) {
+    const year = YEAR
+    const lastDay = new Date(year, month, 0).getDate()
     const add = (day, category, description, cents, note = null) => {
-      if (day <= lastDay) result.push({ description, category, cents, date: `${year}-${pad(month)}-${pad(day)}`, note })
+      result.push({ description, category, cents, date: `${year}-${pad(month)}-${pad(day)}`, note })
     }
     const randomDay = () => between(1, lastDay)
 
-    // Wohnen: Miete steigt ab dem zweiten Jahr, Strom alle zwei Monate
-    add(1, 'Wohnen', 'Miete', offset >= 12 ? 92000 : 95000)
+    // Wohnen: Miete steigt ab Juli, Strom alle zwei Monate
+    add(1, 'Wohnen', 'Miete', month <= 6 ? 92000 : 95000)
     if (month % 2 === 0) add(15, 'Wohnen', 'Stadtwerke', between(9000, 11000), 'Strom')
 
     // Abos
@@ -110,14 +107,17 @@ function generateExpenses(today = new Date()) {
     }
 
     // Mobilität: Tanken, Deutschlandticket, gelegentlich Werkstatt (bewusster Ausreißer)
-    add(1, 'Mobilität', 'Deutschlandticket', offset >= 12 ? 4900 : 5800)
+    add(1, 'Mobilität', 'Deutschlandticket', 5800)
     for (let i = 0; i < between(1, 2); i++) add(randomDay(), 'Mobilität', 'Tanken', between(5500, 8500))
-    if (offset === 7) add(18, 'Mobilität', 'Werkstatt', 64000, 'Inspektion und Bremsen')
+    if (month === 5) add(18, 'Mobilität', 'Werkstatt', 64000, 'Inspektion und Bremsen')
 
     // Entertainment: Kino, Konzerte, im Sommer mehr
     for (let i = 0; i < between(0, 2) + (month >= 6 && month <= 8 ? 1 : 0); i++) {
       add(randomDay(), 'Entertainment', pick(['Kino', 'Steam', 'Konzert', 'Bowling', 'Bar']), between(1200, 6500))
     }
+
+    // Bargeld: Abheben am Automaten oder an der Kasse
+    for (let i = 0; i < between(1, 2); i++) add(randomDay(), 'Bargeld', 'Bargeld', pick([2000, 5000, 5000, 10000]))
 
     // Sonstiges: Geschenke im Dezember, Urlaub im August
     if (rnd() < 0.5) add(randomDay(), 'Sonstiges', pick(['Amazon', 'IKEA', 'Friseur', 'Apotheke']), between(1500, 8000))

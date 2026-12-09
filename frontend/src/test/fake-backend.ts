@@ -111,7 +111,7 @@ export function fakeBackend() {
         duplicate: same ? 'PAYPAL' : null,
         match: same ? { expenseId: same.id, description: same.description, date: same.date } : null,
         description: byPayee?.description ?? null,
-        categoryId: (byPayee ?? byDescription)?.categoryId ?? null,
+        categoryId: (byPayee ?? byDescription)?.categoryId ?? categories.find((c) => c.name.toLowerCase() === row.payee.toLowerCase())?.id ?? null,
       }
     })
   }

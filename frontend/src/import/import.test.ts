@@ -72,21 +72,31 @@ describe('Sparkasse (CSV-CAMT)', () => {
     expect(statement.source).toBe('Sparkasse (CSV-CAMT)')
     expect(statement.rows.map((r) => [r.date, r.amountCents, r.payee])).toEqual([
       ['2026-12-09', 5921, 'Spieleladen'],
-      ['2026-12-02', 3588, 'Rewe'],
+      ['2026-12-02', 1000, 'Bargeld'],
+      ['2026-12-02', 2588, 'Rewe'],
       ['2026-12-02', 1999, 'OBI'],
       ['2026-12-02', 849, 'Amazon'],
       ['2026-12-02', 849, 'Amazon'],
       ['2026-12-02', 124000, 'Max und Erika Mustermann'],
       ['2026-11-30', 1000, 'Kontoführung'],
+      ['2026-11-20', 5000, 'Bargeld'],
       ['2026-11-06', 1680, 'Rossmann'],
     ])
     expect(statement.skipped).toEqual({ pending: 1, zero: 1, income: 1 })
   })
 
-  it('nimmt bei Kartenzahlungen das Kaufdatum und vermerkt abgehobenes Bargeld', () => {
+  it('nimmt bei Kartenzahlungen das Kaufdatum und trennt Bargeld an der Kasse vom Einkauf', () => {
     const rewe = statement.rows.find((r) => r.payee === 'Rewe')!
     expect(rewe.date).toBe('2026-12-02')
-    expect(rewe.note).toBe('inkl. 10,00 € Bargeld')
+    expect(rewe.amountCents).toBe(2588)
+    expect(rewe.note).toBeNull()
+    const cash = statement.rows.find((r) => r.key === `${rewe.key}-bargeld`)!
+    expect(cash).toMatchObject({ payee: 'Bargeld', amountCents: 1000, date: '2026-12-02', note: 'abgehoben bei Rewe', viaPaypal: false })
+  })
+
+  it('nimmt Abhebungen am Geldautomaten komplett als Bargeld', () => {
+    const atm = statement.rows.find((r) => r.amountCents === 5000)!
+    expect(atm).toMatchObject({ payee: 'Bargeld', date: '2026-11-20', note: null })
   })
 
   it('erkennt PayPal-Lastschriften und nimmt den Shop als Empfänger', () => {

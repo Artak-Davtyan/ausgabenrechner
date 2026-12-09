@@ -20,22 +20,25 @@ describe('Import', () => {
     const backend = fakeBackend()
     // Eine früher erfasste Ausgabe "Rewe" liefert den Kategorie-Vorschlag
     backend.addExpense({ amountCents: 500, categoryId: 1, date: '2026-11-01', description: 'Rewe' })
+    backend.categories.push({ id: 3, name: 'Bargeld', color: '#ca8a04', icon: 'banknote' })
     const user = userEvent.setup()
     const router = renderApp('/ausgaben')
 
     await user.click(await screen.findByRole('link', { name: 'Importieren' }))
     await user.upload(screen.getByLabelText(/CSV-Datei auswählen/), sparkasseFile())
 
-    expect(await screen.findByTestId('import-summary')).toHaveTextContent('Sparkasse (CSV-CAMT) · 8 neue Ausgaben')
+    expect(await screen.findByTestId('import-summary')).toHaveTextContent('Sparkasse (CSV-CAMT) · 10 neue Ausgaben')
     expect(screen.getByText('Übersprungen: Gutschriften und Erstattungen (1), noch nicht gebuchte Umsätze (1), Buchungen über 0,00 € (1)')).toBeInTheDocument()
-    expect(within(row('Rewe', '35,88')).getByLabelText('Kategorie')).toHaveDisplayValue('Lebensmittel')
-    expect(within(row('Rewe', '35,88')).getByText(/inkl. 10,00 € Bargeld/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '8 Ausgaben importieren' })).toBeDisabled()
+    expect(within(row('Rewe', '25,88')).getByLabelText('Kategorie')).toHaveDisplayValue('Lebensmittel')
+    // Bargeld an der Kasse wird eine eigene Ausgabe in der Kategorie Bargeld
+    expect(within(row('Bargeld', '10,00')).getByLabelText('Kategorie')).toHaveDisplayValue('Bargeld')
+    expect(within(row('Bargeld', '10,00')).getByText(/abgehoben bei Rewe/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '10 Ausgaben importieren' })).toBeDisabled()
     expect(screen.getByText(/Noch 7 Ausgaben ohne Kategorie/)).toBeInTheDocument()
 
     // Nur Rewe und die beiden Amazon-Einkäufe übernehmen
     await user.click(screen.getByRole('button', { name: 'Alle abwählen' }))
-    await user.click(within(row('Rewe', '35,88')).getByRole('checkbox'))
+    await user.click(within(row('Rewe', '25,88')).getByRole('checkbox'))
     for (const item of screen.getAllByRole('listitem').filter((li) => li.textContent?.includes('8,49'))) {
       await user.click(within(item).getByRole('checkbox'))
     }
@@ -54,7 +57,7 @@ describe('Import', () => {
     expect(router.state.location.search).toBe('?monat=2026-12')
     const sent = backend.requests('POST', '/api/import').find((r) => !r.url.includes('preview'))!.body.rows
     expect(sent).toHaveLength(3)
-    expect(sent[0]).toMatchObject({ date: '2026-12-02', amountCents: 3588, description: 'Rewe', payee: 'Rewe', categoryId: 1, note: 'inkl. 10,00 € Bargeld', viaPaypal: false })
+    expect(sent[0]).toMatchObject({ date: '2026-12-02', amountCents: 2588, description: 'Rewe', payee: 'Rewe', categoryId: 1, note: null, viaPaypal: false })
     expect(sent.slice(1).map((r: { description: string; categoryId: number }) => [r.description, r.categoryId])).toEqual([
       ['Amazon Haushalt', 2],
       ['Amazon Haushalt', 2],
@@ -64,7 +67,7 @@ describe('Import', () => {
     // Derselbe Export noch einmal: bereits importierte Buchungen werden erkannt, Zuordnungen gemerkt
     await user.click(await screen.findByRole('link', { name: 'Importieren' }))
     await user.upload(screen.getByLabelText(/CSV-Datei auswählen/), sparkasseFile())
-    expect(await screen.findByTestId('import-summary')).toHaveTextContent('5 neue Ausgaben')
+    expect(await screen.findByTestId('import-summary')).toHaveTextContent('7 neue Ausgaben')
     expect(screen.getByText(/Übersprungen: schon importiert \(3\)/)).toBeInTheDocument()
   })
 

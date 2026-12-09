@@ -74,7 +74,7 @@ class AuthIntegrationTest {
 
         mvc.perform(get("/api/categories").header(AUTHORIZATION, auth))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(7)))
+                .andExpect(jsonPath("$", hasSize(8)))
                 .andExpect(jsonPath("$[*].name", hasItem("Lebensmittel")))
                 .andExpect(jsonPath("$[?(@.name == 'Lebensmittel')].icon", hasItem("shopping-cart")));
     }

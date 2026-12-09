@@ -63,6 +63,9 @@ function reader(header: string[], line: string[]) {
   return (column: string) => (line[header.indexOf(column)] ?? '').trim()
 }
 
+/** Empfänger für abgehobenes Bargeld; passt zur Standardkategorie "Bargeld" */
+export const CASH_PAYEE = 'Bargeld'
+
 /** Sparkasse, Export "Excel (CSV-CAMT V2)" bzw. "V8" */
 function parseSparkasse(header: string[], lines: string[][]): ParsedStatement {
   const result = new StatementBuilder('Sparkasse (CSV-CAMT)')
@@ -105,13 +108,32 @@ function parseSparkasse(header: string[], lines: string[][]): ParsedStatement {
     const occurrence = (occurrences.get(identity) ?? 0) + 1
     occurrences.set(identity, occurrence)
 
+    const key = `sparkasse:${hash(identity)}-${occurrence}`
+    const date = cardDate ?? bookingDate
+    const bookingText = get('Buchungstext')
+
+    // Abhebung am Geldautomaten: komplett Bargeld
+    if (/bargeld|geldautomat/i.test(bookingText) && !/karte?nzahl/i.test(bookingText)) {
+      result.add({ key, date, amountCents: -amount, payee: CASH_PAYEE, viaPaypal: false, note: null })
+      continue
+    }
+
+    // Kartenzahlung mit Bargeld an der Kasse: Einkauf und Bargeld als zwei Ausgaben
+    const merchant = sparkassePayee(payee, purpose, bookingText, viaPaypal)
+    const cashCents = cash ? (parseSignedCents(cash) ?? 0) : 0
+    const splitCash = cashCents > 0 && cashCents < -amount
+    if (splitCash) {
+      result.add({ key: `${key}-bargeld`, date, amountCents: cashCents, payee: CASH_PAYEE, viaPaypal: false, note: `abgehoben bei ${merchant}` })
+    }
+    const purchaseCents = splitCash ? -amount - cashCents : -amount
+
     result.add({
-      key: `sparkasse:${hash(identity)}-${occurrence}`,
-      date: cardDate ?? bookingDate,
-      amountCents: -amount,
-      payee: sparkassePayee(payee, purpose, get('Buchungstext'), viaPaypal),
+      key,
+      date,
+      amountCents: purchaseCents,
+      payee: merchant,
       viaPaypal,
-      note: joinNotes(cash && `inkl. ${cash} € Bargeld`, viaPaypal && 'über PayPal'),
+      note: joinNotes(viaPaypal && 'über PayPal'),
     })
   }
   return result.build()

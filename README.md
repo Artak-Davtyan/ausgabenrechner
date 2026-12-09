@@ -22,7 +22,7 @@ im Entwicklungsmodus an das Backend weiter.
 
 ### Testdaten
 
-Während der Entwicklung gibt es ein eigenes Testkonto mit Beispielausgaben der letzten 24 Monate
+Während der Entwicklung gibt es ein eigenes Testkonto mit erfundenen Beispielausgaben für 2025 (2026 bleibt leer für eigene CSV-Importe)
 (Miete, Einkäufe, Abos, Urlaub im August, Geschenke im Dezember, eine Werkstattrechnung als Ausreißer).
 Das Backend muss laufen, dann `testdaten.cmd` doppelklicken (oder `node scripts/testdaten.mjs`).
 

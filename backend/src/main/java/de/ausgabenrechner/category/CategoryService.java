@@ -22,6 +22,7 @@ public class CategoryService {
             new DefaultCategory("Entertainment", "#db2777", "film"),
             new DefaultCategory("Wohnen", "#2563eb", "house"),
             new DefaultCategory("Mobilität", "#0891b2", "car"),
+            new DefaultCategory("Bargeld", "#ca8a04", "banknote"),
             new DefaultCategory("Sonstiges", "#64748b", "circle-ellipsis"));
 
     static final String DEFAULT_COLOR = "#64748b";
