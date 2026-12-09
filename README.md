@@ -1,127 +1,76 @@
 # Ausgabenrechner
 
-Private Web-App zum Erfassen und Auswerten von Ausgaben: Ausgaben schnell eintragen, nach Kategorien
-sortieren, Monats- und Jahresübersicht mit Diagrammen ansehen und Kontoauszüge von Sparkasse und PayPal
-per CSV importieren. Läuft aktuell als lokaler Prototyp auf dem eigenen Rechner.
+Eine private Web-App, um die eigenen Ausgaben im Blick zu behalten.
 
-## Kurzanleitung (Windows)
+Ausgaben lassen sich in wenigen Sekunden eintragen und nach Kategorien sortieren. Monats- und Jahresübersichten zeigen, wohin das Geld geht. Kontoauszüge von Sparkasse und PayPal können direkt als CSV-Datei importiert werden.
 
-Einmalig installieren: [Docker Desktop](https://www.docker.com/products/docker-desktop/), Java 21 und Node.js 22.
+Die App ist ein Prototyp und läuft lokal auf dem eigenen Rechner.
 
-| Was        | Wie                                                                  |
-|------------|----------------------------------------------------------------------|
-| Starten    | `start.cmd` doppelklicken, nach etwa einer Minute öffnet sich der Browser |
-| Benutzen   | http://localhost:5173, beim ersten Mal ein Konto registrieren         |
-| Beenden    | `stop.cmd` doppelklicken, die Daten bleiben erhalten                  |
-| Testdaten  | bei laufender App `testdaten.cmd`, Anmeldung `test@ausgabenrechner.local` / `testdaten123` |
+## Technik
 
-Offene Aufgaben stehen in den [Issues](https://github.com/Artak-Davtyan/ausgabenrechner/issues), der Gesamtplan in `PLAN.md`.
+- **Frontend:** React mit TypeScript, Tailwind CSS, Recharts für die Diagramme
+- **Backend:** Java 21 mit Spring Boot, REST-API mit Login per Token
+- **Datenbank:** PostgreSQL, läuft in Docker
 
-## Lokal starten (Details)
+Der Browser spricht nur mit dem Backend, das Backend als Einziges mit der Datenbank.
 
-Voraussetzungen: Java 21, Node.js 22, Docker
+## Starten und beenden
 
-**Windows, mit einem Klick:** `start.cmd` doppelklicken. Das Skript startet bei Bedarf Docker Desktop,
-die Datenbank, Backend und Frontend (je ein eigenes Fenster), installiert fehlende Frontend-Pakete
-und öffnet den Browser. `stop.cmd` beendet alles wieder, die Daten bleiben erhalten.
+Einmalig installieren: [Docker Desktop](https://www.docker.com/products/docker-desktop/), [Java 21](https://adoptium.net/) und [Node.js 22](https://nodejs.org/).
 
-Von Hand, in drei Terminals:
+**Starten:** `start.cmd` doppelklicken. Nach etwa einer Minute öffnet sich die App im Browser unter http://localhost:5173. Beim ersten Mal ein Konto registrieren.
+
+**Beenden:** `stop.cmd` doppelklicken. Die Daten bleiben gespeichert.
+
+**Zum Ausprobieren:** Bei laufender App `testdaten.cmd` doppelklicken. Das legt ein Testkonto mit erfundenen Ausgaben für 2025 an. Anmelden mit `test@ausgabenrechner.local` und dem Passwort `testdaten123`.
+
+## Funktionen
+
+**Ausgaben erfassen:** Über den Plus-Knopf Betrag eingeben, Kategorie antippen, speichern. Datum und Notiz sind optional.
+
+**Übersicht:** Der Monat auf einen Blick, mit Vergleich zum Vormonat und Aufteilung nach Kategorien.
+
+**Statistik:** Das ganze Jahr nach Monaten und Kategorien. Ein Klick auf einen Monat öffnet ihn in der Übersicht.
+
+**Import:** Kontoauszug von Sparkasse oder PayPal als CSV hochladen, in der Vorschau prüfen und übernehmen. Die App merkt sich die Kategorie pro Empfänger, erkennt bereits importierte Buchungen und zählt PayPal-Zahlungen nicht doppelt.
+
+**Kategorien:** In den Einstellungen anlegen, umbenennen und mit Farbe und Symbol versehen.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/erfassen.png" width="220" alt="Ausgabe erfassen"></td>
+    <td><img src="docs/screenshots/uebersicht.png" width="220" alt="Monatsübersicht"></td>
+    <td><img src="docs/screenshots/import.png" width="220" alt="CSV-Import"></td>
+  </tr>
+  <tr>
+    <td align="center">Erfassen</td>
+    <td align="center">Übersicht</td>
+    <td align="center">Import</td>
+  </tr>
+</table>
+
+<img src="docs/screenshots/statistik.png" width="680" alt="Jahresstatistik am Desktop">
+
+## Für Entwickler
+
+**Aufbau:** `backend/` (Spring Boot), `frontend/` (React), `docker-compose.yml` (Datenbank). Der Plan mit allen Etappen steht in `PLAN.md`, offene Aufgaben in den [Issues](https://github.com/Artak-Davtyan/ausgabenrechner/issues).
+
+**Ohne die Skripte starten** (z. B. unter macOS oder Linux), in drei Terminals:
 
 ```bash
-docker compose up -d                       # 1. PostgreSQL starten
-cd backend && ./mvnw spring-boot:run       # 2. Backend auf http://localhost:8080
-cd frontend && npm install && npm run dev  # 3. Frontend auf http://localhost:5173
+docker compose up -d
+cd backend && ./mvnw spring-boot:run
+cd frontend && npm install && npm run dev
 ```
 
-Die App läuft dann unter http://localhost:5173. Das Frontend leitet alle Anfragen an `/api`
-im Entwicklungsmodus an das Backend weiter.
+**Tests:** `cd backend && ./mvnw verify` (braucht Docker) und `cd frontend && npm test`. Die GitHub-Actions-CI führt beide bei jedem Push aus.
 
-### Testdaten
+**Daten und Sicherheit:**
+- Jeder Nutzer sieht nur seine eigenen Daten. Passwörter werden gehasht gespeichert, die Anmeldung läuft über ein Token (30 Tage gültig).
+- Beträge werden immer in Cent als Ganzzahl gespeichert, nie als Kommazahl.
+- Änderungen an der Datenbank nur über Flyway-Migrationen in `backend/src/main/resources/db/migration/`.
+- CSV-Dateien werden im Browser gelesen. Ans Backend gehen nur die erkannten Ausgaben, nicht die ganze Datei.
 
-Während der Entwicklung gibt es ein eigenes Testkonto mit erfundenen Beispielausgaben für 2025 (2026 bleibt leer für eigene CSV-Importe)
-(Miete, Einkäufe, Abos, Urlaub im August, Geschenke im Dezember, eine Werkstattrechnung als Ausreißer).
-Das Backend muss laufen, dann `testdaten.cmd` doppelklicken (oder `node scripts/testdaten.mjs`).
+**Vor dem Betrieb auf einem Server:** `JWT_SECRET` setzen und das Datenbank-Passwort ändern. Die Standardwerte sind nur für die lokale Entwicklung gedacht. Hosting, HTTPS und Backups sind noch nicht umgesetzt (siehe Issues).
 
-- Anmelden mit `test@ausgabenrechner.local` / `testdaten123`
-- Erneutes Ausführen ersetzt die Testausgaben, es entstehen keine doppelten Einträge
-- `testdaten.cmd --loeschen` leert das Testkonto wieder
-- Echte Konten werden nicht verändert
-
-Tests:
-
-```bash
-cd backend && ./mvnw verify   # Backend, braucht Docker für Testcontainers
-cd frontend && npm test       # Frontend
-```
-
-## API
-
-Alle Endpunkte außer Registrierung und Login brauchen ein Token im Header
-`Authorization: Bearer <token>`. Ohne gültiges Token antwortet die API mit 401.
-Jeder Nutzer sieht nur seine eigenen Kategorien und Ausgaben.
-Beträge werden immer in Cent übergeben (`1299` = 12,99 €).
-
-### Anmeldung
-
-| Methode | Pfad                 | Beschreibung                                                     |
-|---------|----------------------|------------------------------------------------------------------|
-| POST    | `/api/auth/register` | Konto anlegen: `{"email": "...", "password": "..."}` (mind. 8 Zeichen), liefert ein Token |
-| POST    | `/api/auth/login`    | Anmelden, gleicher Body, liefert ein Token                       |
-| GET     | `/api/auth/me`       | Angemeldeter Nutzer (`id`, `email`)                              |
-
-Antwort von Registrierung und Login:
-
-```json
-{"token": "eyJhbGciOi...", "tokenType": "Bearer", "expiresAt": "2027-01-04T17:00:00Z"}
-```
-
-Neue Konten bekommen automatisch die Standardkategorien. Ein Token ist 30 Tage gültig.
-
-### Kategorien und Ausgaben
-
-| Methode | Pfad                   | Beschreibung                                        |
-|---------|------------------------|-----------------------------------------------------|
-| GET     | `/api/categories`      | Alle Kategorien                                     |
-| GET     | `/api/categories/{id}` | Eine Kategorie                                      |
-| POST    | `/api/categories`      | Anlegen: `{"name": "Sport", "color": "#dc2626", "icon": "dumbbell"}` (Farbe und Icon optional) |
-| PUT     | `/api/categories/{id}` | Ändern, gleicher Body (ohne Farbe/Icon bleiben diese unverändert) |
-| DELETE  | `/api/categories/{id}` | Löschen (409, wenn noch Ausgaben darauf verweisen)  |
-| GET     | `/api/expenses`        | Ausgaben, neueste zuerst. Optional gefiltert: `?month=2026-12&categoryId=3` |
-| GET     | `/api/expenses/{id}`   | Eine Ausgabe                                        |
-| POST    | `/api/expenses`        | Anlegen (siehe Beispiel)                            |
-| PUT     | `/api/expenses/{id}`   | Ändern (gleicher Body wie beim Anlegen)             |
-| DELETE  | `/api/expenses/{id}`   | Löschen                                             |
-
-Beispiel für eine Ausgabe (`note` ist optional):
-
-```json
-{"amountCents": 1299, "description": "Rewe", "categoryId": 1, "date": "2026-12-05", "note": "Wocheneinkauf"}
-```
-
-### Auswertungen
-
-| Methode | Pfad                              | Beschreibung                                                   |
-|---------|-----------------------------------|----------------------------------------------------------------|
-| GET     | `/api/stats/month?month=2026-12`  | Summe des Monats, Summe des Vormonats, Summen pro Kategorie (größte zuerst) |
-| GET     | `/api/stats/year?year=2026`       | Summe des Jahres, Summen pro Monat (12 Werte, Index 0 = Januar) und pro Kategorie und Monat |
-
-### Import
-
-Die CSV-Datei wird im Browser gelesen (Sparkasse „CSV-CAMT“, PayPal-Aktivitätsdownload), an das Backend gehen nur die erkannten Ausgaben.
-
-| Methode | Pfad                  | Beschreibung                                                                |
-|---------|-----------------------|-----------------------------------------------------------------------------|
-| POST    | `/api/import/preview` | Prüft Buchungen (`key`, `date`, `amountCents`, `payee`, `viaPaypal`): schon importiert, vermutlich doppelte PayPal-Zahlung, Vorschlag für Beschreibung und Kategorie. Speichert nichts |
-| POST    | `/api/import`         | Speichert Buchungen als Ausgaben (zusätzlich `description`, `categoryId`, `note`). Bereits importierte Kennungen werden übersprungen |
-
-Fehler kommen als Problem Details (`status`, `detail`, bei Validierungsfehlern zusätzlich `errors` pro Feld).
-
-## Konfiguration
-
-| Variable       | Standard                        | Bedeutung                                                |
-|----------------|---------------------------------|----------------------------------------------------------|
-| `DB_URL`       | `jdbc:postgresql://localhost:5432/ausgabenrechner` | Datenbank                              |
-| `DB_USER`      | `ausgabenrechner`               |                                                          |
-| `DB_PASSWORD`  | `ausgabenrechner`               |                                                          |
-| `JWT_SECRET`   | lokaler Entwicklungsschlüssel   | Schlüssel für die Tokens, mind. 32 Zeichen. **Auf dem Server unbedingt setzen.** |
-| `JWT_VALIDITY` | `30d`                           | Gültigkeit eines Tokens                                  |
+Alle Endpunkte und Einstellungen stehen in [docs/API.md](docs/API.md).
